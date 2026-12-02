@@ -236,6 +236,8 @@ for (const width of [390, 800, 980, 1100, 1366]) {
   test(`request button is visible at ${width}px`, async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width, height: 800 } });
     await page.goto('/');
+    // A first visit shows the consent banner over the bottom of a phone screen; answer it first.
+    await page.locator('[data-consent-choice="denied"]').click();
     const entry = page.locator('.request-cta:visible, .request-fab:visible');
     await expect(entry).toHaveCount(1);
     await entry.click();
@@ -331,12 +333,20 @@ test('the booking button opens the Google Calendar booking page in a new tab', a
   }
 });
 
-test('an ad landing page carries the short form with its service preselected and no tag before IDs are set', async ({ page }) => {
+test('an ad landing page carries the short form with its service preselected and loads no Google tag before consent', async ({ page }) => {
+  const tagRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('googletagmanager.com')) tagRequests.push(request.url());
+  });
   await page.goto('/lp/nonprofits/');
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('#service')).toHaveValue('nonprofit-transformation');
   await expect(page.locator('a[href^="https://wa.me/"]:visible').first()).toBeVisible();
-  await expect(page.locator('[data-consent]')).toHaveCount(0);
+  await expect(page.locator('[data-consent]')).toBeVisible();
+  expect(tagRequests).toHaveLength(0);
+  await page.locator('[data-consent-choice="denied"]').click();
+  await expect(page.locator('[data-consent]')).toBeHidden();
+  expect(tagRequests).toHaveLength(0);
   await page.goto('/en/lp/websites-stores/');
   await expect(page.locator('#service')).toHaveValue('web-mobile-apps');
 });

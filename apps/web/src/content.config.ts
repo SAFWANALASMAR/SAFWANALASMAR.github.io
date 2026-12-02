@@ -406,6 +406,7 @@ const settings = defineCollection({
       ga4: z.string().regex(/^(G-[A-Z0-9]+)?$/),
       ads: z.string().regex(/^(AW-\d+)?$/),
       leadLabel: z.string().regex(/^[\w-]*$/),
+      contactLabel: z.string().regex(/^[\w-]*$/),
     }),
   }),
 });

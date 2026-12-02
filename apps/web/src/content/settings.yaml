@@ -16,7 +16,9 @@ booking: "https://calendar.google.com/calendar/appointments/schedules/AcZssZ0P2N
 whatsapp: "966506670759"
 # معرّفات وسم قوقل (عامة وليست سرية). كلها فارغة = لا وسم ولا شريط موافقة.
 # ga4: من Google Analytics مثل G-XXXXXXX — ads: من Google Ads مثل AW-123456789 — leadLabel: تسمية تحويل «عميل محتمل» من Google Ads
+# contactLabel: تسمية تحويل «نقرة واتساب» من Google Ads
 googleTag:
   ga4: ""
-  ads: ""
-  leadLabel: ""
+  ads: "AW-628196953"
+  leadLabel: "qvuCCPXm5sMdENmMxqsC"
+  contactLabel: "ZQqICPjm5sMdENmMxqsC"
