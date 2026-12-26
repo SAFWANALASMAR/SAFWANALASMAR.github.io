@@ -77,6 +77,20 @@ const jsonLd = {
                   <p class="mt-4 text-sm text-muted">
                     <strong class="text-text">{k.excludesLabel}:</strong> {d.excludes}.
                   </p>
+                  <details class="pkg-addons mt-4">
+                    <summary>
+                      <span>{k.addons.card}</span>
+                      <Icon name="plus" size={18} class="faq-icon ico-still" />
+                    </summary>
+                    <ul>
+                      {p.data.addons.map((a) => (
+                        <li>
+                          <span>{a[lang]}</span>
+                          <span class="shrink-0 font-bold text-accent" data-addon-price>+{priceLabel(a.price, lang)}{a.monthly && ` ${k.monthly}`}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
                   <p class="mt-auto flex items-center gap-2 pt-5 text-sm font-medium text-text">
                     <Icon name="clock" size={16} class="shrink-0 text-accent" />
                     {d.delivery}

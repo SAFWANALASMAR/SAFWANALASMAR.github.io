@@ -360,7 +360,7 @@ test.describe('packages', () => {
     for (const card of await cards.all()) {
       const id = await card.getAttribute('data-package');
       await expect(card.getByRole('link')).toHaveAttribute('href', new RegExp(`/request/\\?package=${id}$`));
-      await expect(card.getByText(/\d ريال/)).toBeVisible();
+      await expect(card.getByText(/\d ريال/).first()).toBeVisible();
     }
     expect(violations).toEqual([]);
   });
@@ -388,6 +388,64 @@ test.describe('packages', () => {
     expect(sent.types).toEqual(['software:store']);
     expect(sent.budget).toBe('lt5k');
     expect(String(sent.description)).toMatch(/^الباقة: تجهيز متجر سلة: الأساسية — 850 ريالاً\n\nمتجر عطور/);
+  });
+
+  test('lists priced add-ons under every package', async ({ page }) => {
+    await page.goto('/packages/');
+    for (const card of await page.locator('[data-package]').all()) {
+      await card.locator('summary').click();
+      await expect(card.locator('[data-addon-price]').first()).toHaveText(/^\+[\d,]+ ريال/);
+    }
+  });
+
+  test('add-ons change the total and travel with the order', async ({ page }) => {
+    await stubTurnstile(page);
+    let sent: Record<string, unknown> = {};
+    await page.route('**/api/project-request', async (route) => {
+      sent = route.request().postDataJSON();
+      await route.fulfill({ json: { ok: true } });
+    });
+    await page.goto('/request/?package=landing');
+    await expect(page.locator('[data-addons]:visible')).toHaveCount(1);
+    const total = page.locator('[data-total]');
+    await expect(total).toHaveText('890 ريالاً');
+    const section = page.locator('[data-addons="landing"] [data-addon="section"]');
+    const minus = section.locator('[data-less]');
+    const plus = section.locator('[data-more]');
+    await expect(minus).toBeDisabled();
+    for (let i = 0; i < 4; i++) await plus.click();
+    await expect(section.locator('[data-qty]')).toHaveText('4');
+    await expect(plus).toBeDisabled();
+    await minus.click();
+    await minus.click();
+    await page.locator('[data-addons="landing"] [data-addon="english"]').click();
+    await expect(total).toHaveText('1,420 ريالاً');
+    await page.locator('[data-addons="landing"] [data-addon="care"]').click();
+    await expect(total).toHaveText('1,420 ريالاً + 350 ريالاً شهرياً');
+    await page.locator('#req-desc').fill('صفحة لحملة عطور جديدة.');
+    await page.locator('[data-next]').click();
+    await page.locator('#req-name').fill('زائر تجريبي');
+    await page.locator('#req-email').fill('visitor@example.com');
+    await page.locator('[data-submit]').click();
+    await expect(page.locator('[data-done]')).toBeVisible();
+    expect(sent.description).toBe(
+      'الباقة: صفحة هبوط لنشاطك — 890 ريالاً\nالإضافات:\n- قسم إضافي × 2 — 180 ريالاً\n- نسخة إنجليزية من الصفحة — 350 ريالاً\n- عناية شهرية بعد التسليم — 350 ريالاً شهرياً\nالإجمالي: 1,420 ريالاً + 350 ريالاً شهرياً\n\nصفحة لحملة عطور جديدة.',
+    );
+  });
+
+  test('a monthly package keeps one monthly total, in both languages', async ({ page }) => {
+    await page.goto('/request/?package=content');
+    await page.locator('[data-addons="content"] [data-addon="posts"] [data-more]').click();
+    await expect(page.locator('[data-total]')).toHaveText('1,900 ريال شهرياً');
+    await page.goto('/en/request/?package=content');
+    await page.locator('[data-addons="content"] [data-addon="posts"] [data-more]').click();
+    await expect(page.locator('[data-total]')).toHaveText('SAR 1,900 per month');
+  });
+
+  test('no add-ons show without a package', async ({ page }) => {
+    await page.goto('/request/');
+    await expect(page.locator('[data-addons]:visible')).toHaveCount(0);
+    await expect(page.locator('[data-total]')).toBeHidden();
   });
 
   test('the 3D tour builds a scene, switches package and points the order at it', async ({ page }) => {

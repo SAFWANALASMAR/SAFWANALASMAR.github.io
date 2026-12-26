@@ -6,6 +6,14 @@ monthly: true
 requestType: software:website
 # رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
 payUrl: ""
+# إضافات اختيارية يختارها العميل في نموذج الطلب؛ max أقصى عدد من الإضافة نفسها
+addons:
+  - id: hour
+    price: 120
+    monthly: true
+    max: 4
+    ar: "ساعة تعديلات إضافية"
+    en: "Extra hour of edits"
 ar:
   title: "عناية شهرية بموقعك"
   summary: "موقعك محفوظ ومحدّث، وتعديلاتك منفّذة."

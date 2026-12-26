@@ -106,6 +106,17 @@ const packages = defineCollection({
     requestType: z.string().regex(/^[a-z]+:[a-z0-9-]+$/),
     // Optional payment link shown after ordering; empty = the link is sent after the scope is confirmed.
     payUrl: z.union([z.literal(''), z.url({ protocol: /^https$/ })]),
+    // Optional extras the client can add in the order form, each with its own price (up to `max` of each).
+    addons: z.array(
+      z.object({
+        id: z.string().regex(/^[a-z]+$/),
+        price: z.number().int().positive(),
+        monthly: z.boolean().default(false),
+        max: z.number().int().positive().default(1),
+        ar: z.string(),
+        en: z.string(),
+      }),
+    ),
     ar: packageText,
     en: packageText,
   }),
@@ -223,6 +234,7 @@ const site = defineCollection({
       requestIntro: z.string(),
       world: z.object({ label: z.string(), hint: z.string(), details: z.string(), pause: z.string(), play: z.string() }),
       pay: z.string(),
+      addons: z.object({ card: z.string(), title: z.string(), hint: z.string(), line: z.string(), total: z.string(), more: z.string(), less: z.string() }),
     }),
     projects: z.object({
       title: z.string(),

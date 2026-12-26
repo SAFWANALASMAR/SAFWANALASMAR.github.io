@@ -6,6 +6,17 @@ monthly: false
 requestType: software:automation
 # رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
 payUrl: ""
+# إضافات اختيارية يختارها العميل في نموذج الطلب؛ max أقصى عدد من الإضافة نفسها
+addons:
+  - id: template
+    price: 600
+    max: 3
+    ar: "قالب إضافي من الجدول نفسه"
+    en: "Extra template from the same sheet"
+  - id: training
+    price: 200
+    ar: "جلسة تدريب ثانية لفريقك"
+    en: "Second training session for your team"
 ar:
   title: "أتمتة تقرير أو نموذج عربي"
   summary: "تملأ الجدول، فيخرج التقرير جاهزاً على قالبك."

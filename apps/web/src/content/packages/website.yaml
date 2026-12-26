@@ -6,6 +6,26 @@ monthly: false
 requestType: software:website
 # رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
 payUrl: ""
+# إضافات اختيارية يختارها العميل في نموذج الطلب؛ max أقصى عدد من الإضافة نفسها
+addons:
+  - id: page
+    price: 250
+    max: 5
+    ar: "صفحة إضافية"
+    en: "Extra page"
+  - id: english
+    price: 700
+    ar: "نسخة إنجليزية من الموقع"
+    en: "English version of the site"
+  - id: copy
+    price: 500
+    ar: "كتابة نصوص الموقع حتى 5 صفحات"
+    en: "Writing the site copy, up to 5 pages"
+  - id: care
+    price: 350
+    monthly: true
+    ar: "عناية شهرية بعد التسليم"
+    en: "Monthly care after delivery"
 ar:
   title: "موقع تعريفي متكامل"
   summary: "موقع حتى 5 صفحات يعرّف بك ويقرّب العميل إليك."

@@ -30,13 +30,16 @@ const siteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || s.turnstile
 const apiBase: string = (import.meta.env.PUBLIC_API_BASE ?? '').replace(/\/$/, '');
 const apiReady = !isPlaceholder(siteKey);
 const mail = emailParts(s.email);
+const packageList = await getPackages();
 // ?package=<id> (from /packages/) orders a fixed-price package: the form then asks only for details and contact.
 const packages = Object.fromEntries(
-  (await getPackages()).map((p) => [
+  packageList.map((p) => [
     p.id,
     {
       title: p.data[lang].title,
       price: priceLabel(p.data.price, lang) + (p.data.monthly ? ` ${t.packages.monthly}` : ''),
+      amount: p.data.price,
+      monthly: p.data.monthly,
       type: p.data.requestType,
       needs: p.data[lang].needs,
       payUrl: p.data.payUrl,
@@ -60,7 +63,7 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
       data-u={mail.u}
       data-d={mail.d}
       data-subject={r.subject}
-      data-status-text={JSON.stringify({ ...t.contact.status, pickService: r.pickService, pickType: r.pickType, details: t.packages.detailsLabel, sentPackage: t.packages.sentText, introPackage: t.packages.requestIntro, packageLine: ar ? 'الباقة' : 'Package' })}
+      data-status-text={JSON.stringify({ ...t.contact.status, pickService: r.pickService, pickType: r.pickType, details: t.packages.detailsLabel, sentPackage: t.packages.sentText, introPackage: t.packages.requestIntro, packageLine: ar ? 'الباقة' : 'Package', monthly: t.packages.monthly, addonsLine: t.packages.addons.line, totalLine: t.packages.addons.total })}
       data-packages={JSON.stringify(packages)}
       novalidate
     >
@@ -152,6 +155,45 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
               ))
             }
           </div>
+          {
+            packageList.map((p) => (
+              <div class="mb-8" role="group" aria-labelledby={`addons-${p.id}`} data-addons={p.id} hidden>
+                <p id={`addons-${p.id}`} class="req-legend">{t.packages.addons.title}</p>
+                <p class="-mt-2 mb-4 text-muted">{t.packages.addons.hint}</p>
+                <div class="grid gap-3 sm:grid-cols-2">
+                  {p.data.addons.map((a) => {
+                    const label = (
+                      <span class="min-w-0 flex-1">
+                        <span class="block font-bold text-text">{a[lang]}</span>
+                        <span class="text-sm text-muted">+{priceLabel(a.price, lang)}{a.monthly && ` ${t.packages.monthly}`}</span>
+                      </span>
+                    );
+                    const data = { 'data-addon': a.id, 'data-label': a[lang], 'data-price': a.price, 'data-max': a.max, 'data-monthly': a.monthly ? '' : undefined };
+                    return a.max === 1 ? (
+                      <label class="req-card req-addon" {...data}>
+                        <input type="checkbox" />
+                        {label}
+                        <span class="req-addon-tick" aria-hidden="true"><Icon name="check" size={16} /></span>
+                      </label>
+                    ) : (
+                      <div class="req-card req-addon" {...data}>
+                        {label}
+                        <span class="req-qty">
+                          <button type="button" data-less aria-label={`${t.packages.addons.less}: ${a[lang]}`} disabled>−</button>
+                          <output data-qty dir="ltr">0</output>
+                          <button type="button" data-more aria-label={`${t.packages.addons.more}: ${a[lang]}`}>+</button>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))
+          }
+          <p class="req-total" data-total-row hidden>
+            <span>{t.packages.addons.total}</span>
+            <strong data-total aria-live="polite"></strong>
+          </p>
           <label for="req-desc" class="req-legend mt-8 block" data-desc-label>{r.descLabel}</label>
           <textarea
             id="req-desc"
@@ -303,6 +345,7 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
 
 <script>
   import { formatProjectRequest, type RequestSummary } from '@safwan/shared/request-options';
+  import { priceLabel, totalLabel } from '../lib/price';
 
   // Services page links pass ?service=<id>; preselect the matching request type.
   const SERVICE_TO_TYPE: Record<string, string> = {
@@ -326,7 +369,7 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
     const text: Record<string, string> = JSON.parse(form.dataset.statusText ?? '{}');
     let step = 0;
 
-    type Chosen = { title: string; price: string; type: string; needs: string; payUrl: string };
+    type Chosen = { title: string; price: string; amount: number; monthly: boolean; type: string; needs: string; payUrl: string };
     const params = new URLSearchParams(location.search);
     const packages: Record<string, Chosen> = JSON.parse(form.dataset.packages ?? '{}');
     const packageId = params.get('package') ?? '';
@@ -406,6 +449,56 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
     });
     back.addEventListener('click', () => show(at - 1));
 
+    // Extras of the chosen package: how many of each, and the total they lead to.
+    const priceLang = form.dataset.lang === 'en' ? 'en' : 'ar';
+    const extras = chosenPackage ? [...form.querySelectorAll<HTMLElement>(`[data-addons="${packageId}"] [data-addon]`)] : [];
+    const quantity = (el: HTMLElement) =>
+      el.querySelector('input') ? Number(el.querySelector('input')!.checked) : Number(el.querySelector('[data-qty]')!.textContent);
+    const amounts = (once: boolean) =>
+      extras.reduce((sum, el) => sum + (once === (el.dataset.monthly === undefined) ? quantity(el) * Number(el.dataset.price) : 0), 0);
+    const total = () => {
+      const { amount, monthly } = chosenPackage!;
+      return totalLabel(amounts(true) + (monthly ? 0 : amount), amounts(false) + (monthly ? amount : 0), priceLang, text.monthly ?? '');
+    };
+    const syncExtras = () => {
+      form.querySelector('[data-total]')!.textContent = total();
+      // The payment link is for the package as listed; with extras, the link follows the confirmation.
+      form.querySelector<HTMLElement>('[data-pay]')!.hidden = !chosenPackage!.payUrl || extras.some((el) => quantity(el) > 0);
+    };
+    extras.forEach((el) => {
+      const less = el.querySelector<HTMLButtonElement>('[data-less]');
+      const more = el.querySelector<HTMLButtonElement>('[data-more]');
+      const change = (by: number) => {
+        const n = quantity(el) + by;
+        el.querySelector('[data-qty]')!.textContent = String(n);
+        el.classList.toggle('is-on', n > 0);
+        less!.disabled = n === 0;
+        more!.disabled = n === Number(el.dataset.max);
+        syncExtras();
+      };
+      less?.addEventListener('click', () => change(-1));
+      more?.addEventListener('click', () => change(1));
+      el.querySelector('input')?.addEventListener('change', syncExtras);
+    });
+    const packageLines = () => {
+      const { title, price } = chosenPackage!;
+      const picked = extras.filter((el) => quantity(el) > 0);
+      return [
+        `${text.packageLine}: ${title} — ${price}`,
+        ...(picked.length
+          ? [
+              `${text.addonsLine}:`,
+              ...picked.map((el) => {
+                const n = quantity(el);
+                const cost = priceLabel(n * Number(el.dataset.price), priceLang) + (el.dataset.monthly === undefined ? '' : ` ${text.monthly}`);
+                return `- ${el.dataset.label}${n > 1 ? ` × ${n}` : ''} — ${cost}`;
+              }),
+              `${text.totalLine}: ${total()}`,
+            ]
+          : []),
+      ].join('\n');
+    };
+
     const collect = (): RequestSummary & { lang: string; website: string } => {
       const data = new FormData(form);
       return {
@@ -414,7 +507,7 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
         stage: String(data.get('stage') ?? ''),
         // The package goes in the description, so the API and its email need no change.
         description: [
-          chosenPackage && `${text.packageLine}: ${chosenPackage.title} — ${chosenPackage.price}`,
+          chosenPackage && packageLines(),
           String(data.get('description') ?? '').trim(),
         ]
           .filter(Boolean)
@@ -503,7 +596,7 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
       form.querySelector('[data-desc-label]')!.textContent = text.details ?? '';
       const details = form.querySelector<HTMLTextAreaElement>('#req-desc')!;
       details.placeholder = chosenPackage.needs;
-      details.maxLength = 4800;
+      details.maxLength = 4400;
       form.querySelector('[data-sent-text]')!.textContent = text.sentPackage ?? '';
       form.closest('section')!.querySelector('[data-intro]')!.textContent = text.introPackage ?? '';
       form.querySelector<HTMLInputElement>('input[name="stage"][value="full"]')!.checked = true;
@@ -515,8 +608,10 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
       if (chosenPackage.payUrl) {
         const pay = form.querySelector<HTMLAnchorElement>('[data-pay]')!;
         pay.href = chosenPackage.payUrl;
-        pay.hidden = false;
       }
+      form.querySelector<HTMLElement>(`[data-addons="${packageId}"]`)!.hidden = false;
+      form.querySelector<HTMLElement>('[data-total-row]')!.hidden = false;
+      syncExtras();
     }
 
     const preset = chosenPackage?.type ?? SERVICE_TO_TYPE[params.get('service') ?? ''];

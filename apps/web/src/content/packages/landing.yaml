@@ -6,6 +6,26 @@ monthly: false
 requestType: software:website
 # رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
 payUrl: ""
+# إضافات اختيارية يختارها العميل في نموذج الطلب؛ max أقصى عدد من الإضافة نفسها
+addons:
+  - id: section
+    price: 90
+    max: 4
+    ar: "قسم إضافي"
+    en: "Extra section"
+  - id: english
+    price: 350
+    ar: "نسخة إنجليزية من الصفحة"
+    en: "English version of the page"
+  - id: copy
+    price: 250
+    ar: "كتابة نصوص الصفحة"
+    en: "Writing the page copy"
+  - id: care
+    price: 350
+    monthly: true
+    ar: "عناية شهرية بعد التسليم"
+    en: "Monthly care after delivery"
 ar:
   title: "صفحة هبوط لنشاطك"
   summary: "صفحة واحدة تشرح عرضك وتستقبل الطلب."

@@ -6,6 +6,22 @@ monthly: false
 requestType: software:store
 # رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
 payUrl: ""
+# إضافات اختيارية يختارها العميل في نموذج الطلب؛ max أقصى عدد من الإضافة نفسها
+addons:
+  - id: products
+    price: 100
+    max: 3
+    ar: "5 منتجات إضافية"
+    en: "5 extra products"
+  - id: banner
+    price: 60
+    max: 3
+    ar: "بنر إضافي"
+    en: "Extra banner"
+  - id: whatsapp
+    price: 200
+    ar: "ربط كتالوج واتساب"
+    en: "WhatsApp catalog link"
 ar:
   title: "تجهيز متجر سلة: الأساسية"
   summary: "متجر مرتب على سلة، تستلمه جاهزاً للبيع."

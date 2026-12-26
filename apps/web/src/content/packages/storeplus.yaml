@@ -6,11 +6,23 @@ monthly: false
 requestType: software:store
 # رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
 payUrl: ""
+# إضافات اختيارية يختارها العميل في نموذج الطلب؛ max أقصى عدد من الإضافة نفسها
+addons:
+  - id: products
+    price: 100
+    max: 5
+    ar: "5 منتجات إضافية"
+    en: "5 extra products"
+  - id: banner
+    price: 60
+    max: 5
+    ar: "بنر إضافي"
+    en: "Extra banner"
 ar:
   title: "تجهيز متجر سلة: المتكاملة"
   summary: "متجر مرتب ومربوط بالبحث والتحليلات وواتساب."
   includes:
-    - "حتى 25 منتجاً و6 بنرات"
+    - "كل ما في الأساسية، حتى 25 منتجاً و6 بنرات"
     - "تهيئة المنتجات لمحركات البحث"
     - "ربط التحليلات وكتالوج واتساب"
     - "دعم 14 يوماً بعد التسليم"
@@ -21,7 +33,7 @@ en:
   title: "Salla store setup: Complete"
   summary: "A tidy store connected to search, analytics and WhatsApp."
   includes:
-    - "Up to 25 products and 6 banners"
+    - "Everything in Basic, with up to 25 products and 6 banners"
     - "Products prepared for search engines"
     - "Analytics and WhatsApp catalog connected"
     - "14 days of support after delivery"

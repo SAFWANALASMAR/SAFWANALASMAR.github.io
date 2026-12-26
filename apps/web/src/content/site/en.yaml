@@ -181,6 +181,14 @@ packages:
     pause: Stop motion
     play: Play motion
   pay: Pay now
+  addons:
+    card: Optional extras
+    title: Customise your package
+    hint: Add only what you need; the total updates as you choose.
+    line: Extras
+    total: Total
+    more: Add one
+    less: Remove one
 
 projects:
   title: Projects
