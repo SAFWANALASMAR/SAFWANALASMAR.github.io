@@ -53,6 +53,18 @@ export async function getServices() {
   return (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 }
 
+export async function getPackages() {
+  return (await getCollection('packages')).sort((a, b) => a.data.order - b.data.order);
+}
+
+/** 1900 → «1,900 ريال» / 890 → «890 ريالاً» / English: "SAR 1,900". */
+export function priceLabel(price: number, lang: Lang) {
+  const n = price.toLocaleString('en-US');
+  if (lang === 'en') return `SAR ${n}`;
+  const tail = price % 100;
+  return `${n} ${tail >= 3 && tail <= 10 ? 'ريالات' : tail === 0 ? 'ريال' : 'ريالاً'}`;
+}
+
 export async function getProjects() {
   return (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 }

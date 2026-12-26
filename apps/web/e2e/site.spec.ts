@@ -93,7 +93,7 @@ test('English home page is left-to-right', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 });
 
-for (const path of ['/', '/about/', '/contact/', '/en/']) {
+for (const path of ['/', '/about/', '/contact/', '/packages/', '/en/']) {
   test(`no horizontal scroll on ${path}`, async ({ page }) => {
     await page.goto(path);
     const overflow = await page.evaluate(
@@ -349,4 +349,50 @@ test('an ad landing page carries the short form with its service preselected and
   expect(tagRequests).toHaveLength(0);
   await page.goto('/en/lp/websites-stores/');
   await expect(page.locator('#service')).toHaveValue('web-mobile-apps');
+});
+
+test.describe('packages', () => {
+  test('lists eight priced packages, each opening its own order', async ({ page }) => {
+    const violations = watchCsp(page);
+    await page.goto('/packages/');
+    const cards = page.locator('[data-package]');
+    await expect(cards).toHaveCount(8);
+    for (const card of await cards.all()) {
+      const id = await card.getAttribute('data-package');
+      await expect(card.getByRole('link')).toHaveAttribute('href', new RegExp(`/request/\\?package=${id}$`));
+      await expect(card.getByText(/\d ريال/)).toBeVisible();
+    }
+    expect(violations).toEqual([]);
+  });
+
+  test('orders a package in two steps and sends its name and price', async ({ page }) => {
+    await stubTurnstile(page);
+    let sent: Record<string, unknown> = {};
+    await page.route('**/api/project-request', async (route) => {
+      sent = route.request().postDataJSON();
+      await route.fulfill({ json: { ok: true } });
+    });
+    await page.goto('/request/?package=storebasic');
+    await expect(page.locator('[data-chosen]')).toContainText('تجهيز متجر سلة: الأساسية');
+    await expect(page.locator('[data-chosen]')).toContainText('850 ريالاً');
+    await expect(page.locator('[data-dot]:visible')).toHaveCount(2);
+    await page.locator('#req-desc').fill('متجر عطور وعندي عشرة منتجات.');
+    await page.locator('[data-next]').click();
+    await page.locator('#req-name').fill('زائر تجريبي');
+    await page.locator('#req-email').fill('visitor@example.com');
+    await page.locator('[data-submit]').click();
+    await expect(page.locator('[data-done]')).toBeVisible();
+    await expect(page.locator('[data-sent-text]')).toContainText('خلال يوم عمل');
+    await expect(page.locator('[data-pay]')).toBeHidden();
+    expect(sent.categories).toEqual(['software']);
+    expect(sent.types).toEqual(['software:store']);
+    expect(sent.budget).toBe('lt5k');
+    expect(String(sent.description)).toMatch(/^الباقة: تجهيز متجر سلة: الأساسية — 850 ريالاً\n\nمتجر عطور/);
+  });
+
+  test('ignores an unknown package and keeps the four-step form', async ({ page }) => {
+    await page.goto('/request/?package=toString');
+    await expect(page.locator('[data-chosen]')).toBeHidden();
+    await expect(page.locator('[data-dot]:visible')).toHaveCount(4);
+  });
 });

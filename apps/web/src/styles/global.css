@@ -2477,3 +2477,67 @@ body {
   transform: none;
   animation: none;
 }
+
+/* Packages page: tinted stage for the illustration (its cards are white in both themes). */
+.pkg-art {
+  padding: 1.25rem 1.25rem 0.75rem;
+}
+.pkg-art.is-soft { background: #e1f3f6; }
+.pkg-art.is-gold { background: #fbf4dc; }
+.pkg-art img {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  margin-inline: auto;
+}
+.pkg-step {
+  padding-top: 0.9rem;
+  border-top: 3px solid var(--accent);
+}
+.pkg-step:first-child { border-color: var(--gold); }
+.req-step-dot[hidden] { display: none; }
+
+/* Six page links: keep them all in view without cutting the name (English labels are longer). */
+@layer components {
+  @media (min-width: 48rem) and (max-width: 55.99rem) {
+    .brand-name {
+      display: none;
+    }
+  }
+  @media (min-width: 64rem) and (max-width: 68rem) {
+    html[lang='en'] .nav-link {
+      padding-inline: 0.45rem;
+    }
+    html[lang='en'] .request-cta {
+      width: 2.75rem;
+      padding-inline: 0;
+      justify-content: center;
+    }
+    html[lang='en'] .request-cta-label {
+      display: none;
+    }
+  }
+  @media (max-width: 30rem) {
+    .mobile-nav ul {
+      gap: 0.1rem;
+    }
+    .mobile-nav-link {
+      padding-inline: 0.42rem;
+    }
+    html[lang='en'] .mobile-nav-link {
+      padding-inline: 0.32rem;
+      font-size: 0.74rem;
+    }
+  }
+  @media (max-width: 21.5rem) {
+    .mobile-nav-link {
+      padding-inline: 0.25rem;
+      font-size: 0.74rem;
+    }
+    html[lang='en'] .mobile-nav-link {
+      padding-inline: 0.2rem;
+      font-size: 0.68rem;
+    }
+  }
+}

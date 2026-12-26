@@ -1,0 +1,31 @@
+order: 2
+group: sites
+price: 1900
+monthly: false
+tone: gold
+# نوع الطلب المقابل في نموذج «اطلب مشروعك»
+requestType: software:website
+# رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
+payUrl: ""
+ar:
+  title: "موقع تعريفي متكامل"
+  summary: "موقع حتى 5 صفحات يعرّف بك ويقرّب العميل إليك."
+  includes:
+    - "حتى 5 صفحات بهوية نشاطك"
+    - "نموذج تواصل يصل بريدك"
+    - "تهيئة أساسية لبحث قوقل"
+    - "دليل استخدام وجولتا تعديل"
+  excludes: "النطاق والتصوير وكتابة المحتوى الطويل"
+  delivery: "التسليم خلال 14 يوم عمل"
+  needs: "نوع نشاطك، والصفحات التي تريدها، ومواقع تعجبك."
+en:
+  title: "Business website"
+  summary: "Up to 5 pages that introduce you and bring people to you."
+  includes:
+    - "Up to 5 pages in your brand"
+    - "Contact form that reaches your inbox"
+    - "Basic setup for Google search"
+    - "User guide and two rounds of edits"
+  excludes: "Domain, photography and long-form writing"
+  delivery: "Delivered within 14 working days"
+  needs: "Your business, the pages you want, and websites you like."

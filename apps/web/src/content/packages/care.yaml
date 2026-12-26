@@ -1,0 +1,31 @@
+order: 3
+group: sites
+price: 350
+monthly: true
+tone: soft
+# نوع الطلب المقابل في نموذج «اطلب مشروعك»
+requestType: software:website
+# رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
+payUrl: ""
+ar:
+  title: "عناية شهرية بموقعك"
+  summary: "موقعك محفوظ ومحدّث، وتعديلاتك منفّذة."
+  includes:
+    - "نسخة احتياطية شهرية"
+    - "تحديثات وفحص الروابط والنماذج"
+    - "حتى ساعتين تعديلات"
+    - "تقرير مختصر كل شهر"
+  excludes: "إضافة صفحات أو أنظمة جديدة"
+  delivery: "تجدّدها أو توقفها متى شئت"
+  needs: "رابط موقعك، وأين هو مستضاف. لا تكتب كلمات المرور هنا."
+en:
+  title: "Monthly website care"
+  summary: "Your site backed up and updated, and your edits done."
+  includes:
+    - "Monthly backup"
+    - "Updates, plus a check of links and forms"
+    - "Up to two hours of edits"
+    - "A short monthly report"
+  excludes: "New pages or new systems"
+  delivery: "Renew or stop whenever you like"
+  needs: "Your website link and where it is hosted. Do not write passwords here."

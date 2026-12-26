@@ -14,5 +14,5 @@ const { title, intro, id, as = 'h2', icon } = Astro.props;
 
 <div class="reveal max-w-2xl">
   <SectionTitle title={title} id={id} as={as} icon={icon} />
-  {intro && <p class="mt-4 text-lg text-muted">{intro}</p>}
+  {intro && <p class="mt-4 text-lg text-muted" data-intro>{intro}</p>}
 </div>

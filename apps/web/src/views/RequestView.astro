@@ -3,7 +3,7 @@ import Faq from '../components/Faq.astro';
 import Base from '../layouts/Base.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import { emailParts, getSettings, getSite, isPlaceholder, localePath, type Lang } from '../lib/i18n';
+import { emailParts, getPackages, getSettings, getSite, isPlaceholder, localePath, priceLabel, type Lang } from '../lib/i18n';
 import {
   REQUEST_BUDGETS,
   REQUEST_CATEGORIES,
@@ -30,6 +30,19 @@ const siteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || s.turnstile
 const apiBase: string = (import.meta.env.PUBLIC_API_BASE ?? '').replace(/\/$/, '');
 const apiReady = !isPlaceholder(siteKey);
 const mail = emailParts(s.email);
+// ?package=<id> (from /packages/) orders a fixed-price package: the form then asks only for details and contact.
+const packages = Object.fromEntries(
+  (await getPackages()).map((p) => [
+    p.id,
+    {
+      title: p.data[lang].title,
+      price: priceLabel(p.data.price, lang) + (p.data.monthly ? ` ${t.packages.monthly}` : ''),
+      type: p.data.requestType,
+      needs: p.data[lang].needs,
+      payUrl: p.data.payUrl,
+    },
+  ]),
+);
 const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
 ---
 
@@ -47,7 +60,8 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
       data-u={mail.u}
       data-d={mail.d}
       data-subject={r.subject}
-      data-status-text={JSON.stringify({ ...t.contact.status, pickService: r.pickService, pickType: r.pickType })}
+      data-status-text={JSON.stringify({ ...t.contact.status, pickService: r.pickService, pickType: r.pickType, details: t.packages.detailsLabel, sentPackage: t.packages.sentText, introPackage: t.packages.requestIntro, packageLine: ar ? 'الباقة' : 'Package' })}
+      data-packages={JSON.stringify(packages)}
       novalidate
     >
       <!-- Progress -->
@@ -64,6 +78,16 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
       <div class="req-progress" aria-hidden="true"><span data-progress></span></div>
 
       <div class="p-6 sm:p-8">
+        <!-- Shown when a package was chosen on /packages/ -->
+        <div class="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 p-4" data-chosen hidden>
+          <p class="text-text">
+            <span class="block text-sm text-muted">{t.packages.chosenLabel}</span>
+            <strong class="text-lg" data-chosen-title></strong>
+            <span class="ms-2 font-bold text-accent" data-chosen-price></span>
+          </p>
+          <a href={localePath(lang, '/packages/')} class="font-semibold text-accent hover:underline">{t.packages.change}</a>
+        </div>
+
         <!-- Step 1: category and type -->
         <fieldset class="req-panel" data-step="0">
           <legend class="req-legend">{r.categoryLabel}</legend>
@@ -111,8 +135,8 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
 
         <!-- Step 2: stage, description, link -->
         <fieldset class="req-panel" data-step="1">
-          <legend class="req-legend">{r.stageLabel}</legend>
-          <div class="grid gap-3 sm:grid-cols-3">
+          <legend class="req-legend" data-stage-group>{r.stageLabel}</legend>
+          <div class="grid gap-3 sm:grid-cols-3" data-stage-group>
             {
               REQUEST_STAGES.map((st, i) => (
                 <label class="req-card req-card-sm">
@@ -128,7 +152,7 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
               ))
             }
           </div>
-          <label for="req-desc" class="req-legend mt-8 block">{r.descLabel}</label>
+          <label for="req-desc" class="req-legend mt-8 block" data-desc-label>{r.descLabel}</label>
           <textarea
             id="req-desc"
             name="description"
@@ -266,7 +290,8 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
           <Icon name="check" size={32} />
         </span>
         <h2 class="mt-5 text-2xl font-bold text-text">{r.sentTitle}</h2>
-        <p class="mt-2 text-muted">{r.sentText}</p>
+        <p class="mt-2 text-muted" data-sent-text>{r.sentText}</p>
+        <a class="btn btn-primary mt-6 me-2" data-pay hidden>{t.packages.pay}</a>
         <button type="button" class="btn btn-ghost mt-6" data-restart>{r.newRequest}</button>
       </div>
     </form>
@@ -301,6 +326,15 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
     const text: Record<string, string> = JSON.parse(form.dataset.statusText ?? '{}');
     let step = 0;
 
+    type Chosen = { title: string; price: string; type: string; needs: string; payUrl: string };
+    const params = new URLSearchParams(location.search);
+    const packages: Record<string, Chosen> = JSON.parse(form.dataset.packages ?? '{}');
+    const packageId = params.get('package') ?? '';
+    const chosenPackage = Object.hasOwn(packages, packageId) ? packages[packageId] : undefined;
+    // Panels to walk through, in order. A package already fixes the service, scope and budget.
+    const route = chosenPackage ? [1, 3] : [0, 1, 2, 3];
+    let at = 0;
+
     const value = (name: string) => (form.elements.namedItem(name) as RadioNodeList | HTMLInputElement | null)?.value ?? '';
     const categories = () =>
       [...form.querySelectorAll<HTMLInputElement>('input[name="category"]:checked')].map((input) => input.value);
@@ -321,16 +355,17 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
     };
 
     const show = (n: number) => {
-      step = Math.max(0, Math.min(panels.length - 1, n));
+      at = Math.max(0, Math.min(route.length - 1, n));
+      step = route[at]!;
       panels.forEach((p, i) => p.classList.toggle('is-active', i === step));
       dots.forEach((d, i) => {
         d.classList.toggle('is-current', i === step);
-        d.classList.toggle('is-done', i < step);
+        d.classList.toggle('is-done', route.includes(i) && i < step);
       });
-      bar.style.setProperty('--p', String((step + 1) / panels.length));
-      back.hidden = step === 0;
-      next.hidden = step === panels.length - 1;
-      submit.hidden = step !== panels.length - 1;
+      bar.style.setProperty('--p', String((at + 1) / route.length));
+      back.hidden = at === 0;
+      next.hidden = at === route.length - 1;
+      submit.hidden = at !== route.length - 1;
       status.textContent = '';
     };
 
@@ -365,11 +400,11 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
     });
     next.addEventListener('click', () => {
       if (validStep()) {
-        show(step + 1);
+        show(at + 1);
         form.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
-    back.addEventListener('click', () => show(step - 1));
+    back.addEventListener('click', () => show(at - 1));
 
     const collect = (): RequestSummary & { lang: string; website: string } => {
       const data = new FormData(form);
@@ -377,7 +412,13 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
         categories: categories(),
         types: data.getAll('type').map(String),
         stage: String(data.get('stage') ?? ''),
-        description: String(data.get('description') ?? '').trim(),
+        // The package goes in the description, so the API and its email need no change.
+        description: [
+          chosenPackage && `${text.packageLine}: ${chosenPackage.title} — ${chosenPackage.price}`,
+          String(data.get('description') ?? '').trim(),
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
         link: String(data.get('link') ?? '').trim(),
         features: data.getAll('features').map(String),
         budget: String(data.get('budget') ?? ''),
@@ -440,6 +481,10 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
     });
 
     form.querySelector('[data-restart]')?.addEventListener('click', () => {
+      if (chosenPackage) {
+        location.assign(location.pathname);
+        return;
+      }
       form.reset();
       form.querySelector<HTMLElement>('.p-6')!.hidden = false;
       form.querySelector<HTMLElement>('.req-steps')!.hidden = false;
@@ -449,7 +494,32 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
       show(0);
     });
 
-    const preset = SERVICE_TO_TYPE[new URLSearchParams(location.search).get('service') ?? ''];
+    if (chosenPackage) {
+      const box = form.querySelector<HTMLElement>('[data-chosen]')!;
+      box.hidden = false;
+      box.querySelector('[data-chosen-title]')!.textContent = chosenPackage.title;
+      box.querySelector('[data-chosen-price]')!.textContent = chosenPackage.price;
+      form.querySelectorAll<HTMLElement>('[data-stage-group]').forEach((el) => (el.hidden = true));
+      form.querySelector('[data-desc-label]')!.textContent = text.details ?? '';
+      const details = form.querySelector<HTMLTextAreaElement>('#req-desc')!;
+      details.placeholder = chosenPackage.needs;
+      details.maxLength = 4800;
+      form.querySelector('[data-sent-text]')!.textContent = text.sentPackage ?? '';
+      form.closest('section')!.querySelector('[data-intro]')!.textContent = text.introPackage ?? '';
+      form.querySelector<HTMLInputElement>('input[name="stage"][value="full"]')!.checked = true;
+      form.querySelector<HTMLInputElement>('input[name="budget"][value="lt5k"]')!.checked = true;
+      dots.forEach((d, i) => {
+        d.hidden = !route.includes(i);
+        d.querySelector('.req-step-num')!.textContent = String(route.indexOf(i) + 1);
+      });
+      if (chosenPackage.payUrl) {
+        const pay = form.querySelector<HTMLAnchorElement>('[data-pay]')!;
+        pay.href = chosenPackage.payUrl;
+        pay.hidden = false;
+      }
+    }
+
+    const preset = chosenPackage?.type ?? SERVICE_TO_TYPE[params.get('service') ?? ''];
     if (preset) {
       const [cat] = preset.split(':');
       form.querySelectorAll<HTMLInputElement>('input[name="category"], input[name="type"]').forEach((input) => (input.checked = false));

@@ -14,6 +14,8 @@ photo: "images/profile.jpg"
 booking: "https://calendar.google.com/calendar/appointments/schedules/AcZssZ0P2NK3KBOSGSsdtU3CdfiNpN2ulQf039R661eT1Mzgm2bcvtk98V81pOHI-AIHU47nklO-ONGo"
 # رقم واتساب بالصيغة الدولية أرقاماً فقط. فارغ = يختفي زر واتساب
 whatsapp: "966506670759"
+# رقم وثيقة العمل الحر، يظهر في صفحة الباقات. فارغ = يختفي السطر
+freelanceDoc: ""
 # معرّفات وسم قوقل (عامة وليست سرية). كلها فارغة = لا وسم ولا شريط موافقة.
 # ga4: من Google Analytics مثل G-XXXXXXX — ads: من Google Ads مثل AW-123456789 — leadLabel: تسمية تحويل «عميل محتمل» من Google Ads
 # contactLabel: تسمية تحويل «نقرة واتساب» من Google Ads

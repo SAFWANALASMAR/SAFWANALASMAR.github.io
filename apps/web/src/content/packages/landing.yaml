@@ -1,0 +1,31 @@
+order: 1
+group: sites
+price: 890
+monthly: false
+tone: soft
+# نوع الطلب المقابل في نموذج «اطلب مشروعك»
+requestType: software:website
+# رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
+payUrl: ""
+ar:
+  title: "صفحة هبوط لنشاطك"
+  summary: "صفحة واحدة تشرح عرضك وتستقبل الطلب."
+  includes:
+    - "صفحة واحدة حتى 6 أقسام"
+    - "نموذج طلب أو زر واتساب"
+    - "عربية كاملة ومتوافقة مع الجوال"
+    - "جولتا تعديل"
+  excludes: "النطاق والتصوير وميزانية الإعلان"
+  delivery: "التسليم خلال 7 أيام عمل"
+  needs: "نوع نشاطك، والهدف من الصفحة، ورابط شعارك وصورك إن وُجد."
+en:
+  title: "Landing page"
+  summary: "One page that explains your offer and takes the order."
+  includes:
+    - "One page, up to 6 sections"
+    - "Order form or WhatsApp button"
+    - "Fully Arabic and mobile-ready"
+    - "Two rounds of edits"
+  excludes: "Domain, photography and ad budget"
+  delivery: "Delivered within 7 working days"
+  needs: "Your business, the goal of the page, and a link to your logo and photos if you have them."

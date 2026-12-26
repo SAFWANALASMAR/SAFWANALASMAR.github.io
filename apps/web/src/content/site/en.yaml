@@ -9,6 +9,9 @@ meta:
     services:
       title: Services — Safwan Alasmar
       description: Custom web systems, Arabic report and document automation, digital archiving, non-profit digital transformation, and business analysis.
+    packages:
+      title: Packages & prices — Safwan Alasmar
+      description: Websites, Salla store setup, report automation and content management, each with a published price, a written scope and a delivery date. Order right on the site.
     projects:
       title: Projects — Safwan Alasmar
       description: "Real projects with case studies: challenge, solution, role, tools and result."
@@ -31,6 +34,7 @@ meta:
 nav:
   home: Home
   services: Services
+  packages: Packages
   projects: Projects
   about: About
   contact: Contact
@@ -47,7 +51,7 @@ hero:
   title: Digital Solutions Developer for Organizations
   value: I turn manual organizational work into documented digital systems that don't depend on any single person.
   support: Computer Science graduate · Web systems · Automation · Professional Arabic documents
-  ctaPrimary: Request a service
+  ctaPrimary: Packages & prices
   ctaSecondary: See the projects
   codeLabel: Decorative code snippet summarizing role and stack
   rotatingLead: "I build:"
@@ -123,7 +127,54 @@ services:
   audienceLabel: Who it's for
   includesLabel: Includes
   request: Request this service
-  pricing: Pricing depends on scope — get in touch for a tailored quote.
+  pricing: Fixed-scope work has packages with published prices, and bigger projects get a tailored quote.
+  packagesCta: See packages and prices
+
+packages:
+  title: Packages & prices
+  intro: Eight services, each with a published price, a written scope and a delivery date. Pick one and order it right here.
+  groups:
+    sites: Websites
+    stores: Salla stores
+    work: Automation, content and consulting
+  excludesLabel: Not included
+  monthly: per month
+  order: Order this package
+  ask: Ask on WhatsApp
+  stepsTitle: What happens after you order?
+  steps:
+    - title: You send the order
+      text: A short two-step form about your business and what you need.
+    - title: You get a confirmation
+      text: Within one working day you receive the scope, delivery date and payment method in writing.
+    - title: You pay and work starts
+      text: Nothing starts before you approve the scope.
+    - title: You review and receive
+      text: A preview link, then your edits, then delivery with your files and accounts in your name.
+  customTitle: Is your project bigger than a package?
+  customText: Management systems, portals and apps get a written quote once your needs are clear.
+  customCta: Request a quote
+  policiesTitle: Before you order
+  policies:
+    - title: Cancellation and refunds
+      points:
+        - You can cancel within 7 days of ordering, with a full refund if work has not started.
+        - If work started with your approval and you then cancel, the completed part is deducted and the rest is refunded.
+        - Once delivery is complete there is no refund, and any fault in the work is fixed free for 14 days.
+        - Refunds arrive within 14 days at most, by the same method you paid with.
+    - title: Terms of service
+      points:
+        - Delivery time counts from the day your files and information are complete.
+        - Edit rounds are as written in the package. Anything extra has a price you approve first.
+        - Domains, hosting, subscriptions and paid themes are paid by the client and held in their name.
+        - Once paid in full, the delivered work is yours. It appears in my portfolio only with your approval.
+  docLabel: Freelance document no.
+  chosenLabel: Your package
+  change: Change package
+  detailsLabel: Order details
+  sentText: Your order arrived. Within one working day you receive a written confirmation of the scope, delivery date and payment method.
+  requestIntro: Your package and its price are set. Add your business details and contact, and I confirm the order within one working day.
+  pay: Pay now
 
 projects:
   title: Projects
@@ -495,7 +546,7 @@ faq:
     - q: I only have a rough idea. Is that enough?
       a: Yes. The request accepts a complete or partial idea, you can attach a link to a file or draft, and we fill in the details together.
     - q: How much does it cost?
-      a: Pricing depends on the scope of work. In the request form you pick an approximate budget range or "not sure", and you receive a tailored quote.
+      a: Fixed-scope work has published prices on the Packages page. For bigger projects, pick an approximate budget or "Not decided yet" in the request form and you receive a tailored quote.
     - q: What happens after I send a request?
       a: I understand the process, document the requirements in a short brief approved before any code, build in stages with a preview at each one, then deliver with a user guide and post-launch support.
     - q: Can I request more than one service?

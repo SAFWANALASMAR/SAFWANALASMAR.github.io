@@ -11,7 +11,7 @@ const hasPhoto = publicFileExists(photo);
 const cards: { file: string; lang: Lang; kicker: string; title: string; text: string; live?: string }[] = [];
 for (const lang of ['ar', 'en'] as const) {
   const t = await getSite(lang);
-  const pages = ['home', 'services', 'projects', 'about', 'contact', 'request'] as const;
+  const pages = ['home', 'services', 'packages', 'projects', 'about', 'contact', 'request'] as const;
   for (const key of pages) {
     const meta = t.meta.pages[key];
     cards.push({

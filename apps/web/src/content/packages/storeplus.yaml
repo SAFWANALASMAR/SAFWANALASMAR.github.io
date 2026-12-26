@@ -1,0 +1,31 @@
+order: 5
+group: stores
+price: 1750
+monthly: false
+tone: gold
+# نوع الطلب المقابل في نموذج «اطلب مشروعك»
+requestType: software:store
+# رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
+payUrl: ""
+ar:
+  title: "تجهيز متجر سلة: المتكاملة"
+  summary: "متجر مرتب ومربوط بالبحث والتحليلات وواتساب."
+  includes:
+    - "حتى 25 منتجاً و6 بنرات"
+    - "تهيئة المنتجات لمحركات البحث"
+    - "ربط التحليلات وكتالوج واتساب"
+    - "دعم 14 يوماً بعد التسليم"
+  excludes: "اشتراك سلة والثيم المدفوع والنطاق وتصوير المنتجات وميزانية الإعلان"
+  delivery: "التسليم خلال 14 يوم عمل"
+  needs: "رابط متجرك على سلة، ونوع نشاطك، وعدد منتجاتك."
+en:
+  title: "Salla store setup: Complete"
+  summary: "A tidy store connected to search, analytics and WhatsApp."
+  includes:
+    - "Up to 25 products and 6 banners"
+    - "Products prepared for search engines"
+    - "Analytics and WhatsApp catalog connected"
+    - "14 days of support after delivery"
+  excludes: "Salla subscription, paid theme, domain, product photography and ad budget"
+  delivery: "Delivered within 14 working days"
+  needs: "Your Salla store link, your business, and how many products you have."

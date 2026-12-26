@@ -1,0 +1,157 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { getPackages, getSettings, getSite, localePath, priceLabel, url, whatsapp, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = await getSite(lang);
+const s = await getSettings();
+const k = t.packages;
+const packages = await getPackages();
+const wa = whatsapp(s.whatsapp);
+const groups = (['sites', 'stores', 'work'] as const).map((id) => ({
+  id,
+  title: k.groups[id],
+  items: packages.filter((p) => p.data.group === id),
+}));
+const orderUrl = (id: string) => `${localePath(lang, '/request/')}?package=${id}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: k.title,
+  itemListElement: packages.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Service',
+      name: p.data[lang].title,
+      description: p.data[lang].summary,
+      provider: { '@type': 'Person', name: t.hero.name },
+      areaServed: 'SA',
+      offers: { '@type': 'Offer', price: p.data.price, priceCurrency: 'SAR', url: new URL(orderUrl(p.id), Astro.site).href },
+    },
+  })),
+};
+---
+
+<Base lang={lang} path="/packages/" title={t.meta.pages.packages.title} description={t.meta.pages.packages.description} jsonLd={jsonLd}>
+  <section class="container-x pt-14 sm:pt-20">
+    <SectionHeading as="h1" icon="cart" title={k.title} intro={k.intro} />
+  </section>
+
+  {
+    groups.map((g) => (
+      <section class="container-x mt-12" aria-labelledby={`g-${g.id}`}>
+        <h2 id={`g-${g.id}`} class="text-2xl font-bold text-text">{g.title}</h2>
+        <div class:list={['mt-5 grid gap-6', g.items.length === 2 ? 'lg:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3']}>
+          {g.items.map((p) => {
+            const d = p.data[lang];
+            return (
+              <article id={p.id} class="card card-hover reveal flex scroll-mt-28 flex-col overflow-hidden" data-package={p.id}>
+                <div class:list={['pkg-art', p.data.tone === 'gold' ? 'is-gold' : 'is-soft']} aria-hidden="true">
+                  <img src={url(`images/packages/${p.id}.webp`)} alt="" width="900" height="720" loading="lazy" decoding="async" />
+                </div>
+                <div class="flex flex-1 flex-col p-6">
+                  <h3 class="text-xl leading-snug font-bold text-text">{d.title}</h3>
+                  <p class="mt-1.5 text-muted">{d.summary}</p>
+                  <p class="mt-4 text-3xl font-bold text-accent">
+                    {priceLabel(p.data.price, lang)}
+                    {p.data.monthly && <span class="ms-1.5 text-base font-medium text-muted">{k.monthly}</span>}
+                  </p>
+                  <ul class="mt-4 space-y-2">
+                    {d.includes.map((item) => (
+                      <li class="flex gap-2.5 text-text">
+                        <Icon name="check" size={18} class="mt-1 shrink-0 text-accent" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="mt-4 text-sm text-muted">
+                    <strong class="text-text">{k.excludesLabel}:</strong> {d.excludes}.
+                  </p>
+                  <p class="mt-auto flex items-center gap-2 pt-5 text-sm font-medium text-text">
+                    <Icon name="clock" size={16} class="shrink-0 text-accent" />
+                    {d.delivery}
+                  </p>
+                  <a href={orderUrl(p.id)} class="btn btn-primary mt-4 justify-center" aria-label={`${k.order}: ${d.title}`}>
+                    {k.order}
+                    <Icon name="arrow" size={18} class="rtl:-scale-x-100" />
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="container-x mt-20" aria-labelledby="pkg-steps">
+    <h2 id="pkg-steps" class="text-2xl font-bold text-text">{k.stepsTitle}</h2>
+    <ol class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        k.steps.map((step, i) => (
+          <li class="pkg-step">
+            <span class="font-bold text-accent" dir="ltr">{i + 1}</span>
+            <h3 class="mt-1 text-lg font-bold text-text">{step.title}</h3>
+            <p class="mt-1 text-muted">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="container-x mt-16">
+    <div class="card flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+      <div>
+        <h2 class="text-2xl font-bold text-text">{k.customTitle}</h2>
+        <p class="mt-1.5 text-muted">{k.customText}</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href={localePath(lang, '/request/')} class="btn btn-primary">{k.customCta}</a>
+        {
+          wa.href && (
+            <a href={wa.href} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+              <Icon name="whatsapp" size={18} />
+              {k.ask}
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x mt-16" aria-labelledby="pkg-policies">
+    <h2 id="pkg-policies" class="text-2xl font-bold text-text">{k.policiesTitle}</h2>
+    <div class="mt-6 space-y-3">
+      {
+        k.policies.map((policy) => (
+          <details class="faq-item">
+            <summary>
+              <span>{policy.title}</span>
+              <Icon name="plus" size={20} class="faq-icon ico-still" />
+            </summary>
+            <ul class="list-disc space-y-2 ps-10 pe-5 pb-5 text-muted">
+              {policy.points.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          </details>
+        ))
+      }
+    </div>
+    {
+      s.freelanceDoc && (
+        <p class="mt-6 text-sm text-muted">
+          {k.docLabel} <span dir="ltr">{s.freelanceDoc}</span>
+        </p>
+      )
+    }
+  </section>
+</Base>

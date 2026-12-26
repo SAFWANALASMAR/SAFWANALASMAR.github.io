@@ -108,7 +108,10 @@ const faqLd = {
       }
     </div>
 
-    <p class="reveal mt-10 text-center text-sm text-muted">{t.services.pricing}</p>
+    <p class="reveal mt-10 text-center text-muted">
+      {t.services.pricing}{' '}
+      <a href={localePath(lang, '/packages/')} class="font-semibold text-accent hover:underline">{t.services.packagesCta}</a>
+    </p>
   </section>
   <SavingsCalc lang={lang} />
   <Faq lang={lang} />

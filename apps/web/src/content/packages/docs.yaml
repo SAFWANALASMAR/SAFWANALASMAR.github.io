@@ -1,0 +1,31 @@
+order: 6
+group: work
+price: 1200
+monthly: false
+tone: gold
+# نوع الطلب المقابل في نموذج «اطلب مشروعك»
+requestType: software:automation
+# رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
+payUrl: ""
+ar:
+  title: "أتمتة تقرير أو نموذج عربي"
+  summary: "تملأ الجدول، فيخرج التقرير جاهزاً على قالبك."
+  includes:
+    - "قالب رسمي واحد بهويتكم"
+    - "توليد آلي من جدول إكسل"
+    - "إخراج Word وPDF باتجاه عربي سليم"
+    - "جلسة تدريب وملف شرح"
+  excludes: "إدخال البيانات القديمة وأي قالب إضافي"
+  delivery: "التسليم خلال 10 أيام عمل"
+  needs: "اسم التقرير، وكل كم يُصدر، وأين بياناته الآن."
+en:
+  title: "Arabic report automation"
+  summary: "Fill in the table and the report comes out ready on your template."
+  includes:
+    - "One official template in your brand"
+    - "Generated automatically from Excel"
+    - "Word and PDF with correct right-to-left layout"
+    - "A training session and a how-to file"
+  excludes: "Entering old data, and any extra template"
+  delivery: "Delivered within 10 working days"
+  needs: "The report name, how often it is issued, and where its data lives now."
