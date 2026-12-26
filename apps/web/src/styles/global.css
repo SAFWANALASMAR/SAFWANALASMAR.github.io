@@ -1730,7 +1730,7 @@ body {
   .req-step-dot.is-current .req-step-num {
     border-color: var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
   .req-step-dot.is-done .req-step-num {
     border-color: var(--gold);
@@ -1850,7 +1850,7 @@ body {
   .req-chip:has(input:checked) {
     border-color: var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
   .req-tick {
     display: none;
@@ -2459,6 +2459,26 @@ body {
 .faq-item[open] .faq-icon { rotate: 45deg; }
 .faq-item p { padding: 0 1.25rem 1.1rem; line-height: 1.9; color: var(--muted); }
 
+/* ===== Package extras: list on /packages/, choices and total in the order form ===== */
+.pkg-addons { border-top: 1px dashed color-mix(in srgb, var(--accent) 30%, transparent); padding-top: 0.75rem; }
+.pkg-addons summary { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; font-weight: 700; color: var(--accent); cursor: pointer; list-style: none; }
+.pkg-addons summary::-webkit-details-marker { display: none; }
+.pkg-addons[open] .faq-icon { rotate: 45deg; }
+.pkg-addons li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.3rem; font-size: 0.95rem; color: var(--text); }
+.req-addon { align-items: center; gap: 0.75rem; padding: 0.9rem 1rem; }
+div.req-addon { cursor: default; }
+.req-addon.is-on { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 70%, transparent); }
+.req-addon-tick { display: grid; place-items: center; flex-shrink: 0; width: 1.75rem; height: 1.75rem; border-radius: 0.55rem; border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent); color: transparent; }
+.req-addon:has(input:checked) .req-addon-tick { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.req-qty { display: flex; align-items: center; flex-shrink: 0; gap: 0.35rem; }
+.req-qty button { width: 2.75rem; height: 2.75rem; border-radius: 0.8rem; border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent); font-size: 1.35rem; font-weight: 700; line-height: 1; color: var(--accent); cursor: pointer; }
+.req-qty button:disabled { opacity: 0.35; cursor: not-allowed; }
+.req-qty button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.req-qty output { min-width: 1.75rem; text-align: center; font-weight: 700; color: var(--text); }
+.req-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; padding: 1rem 1.25rem; border-radius: 1rem; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.req-total[hidden] { display: none; }
+.req-total strong { font-size: 1.35rem; }
+
 /* ===== Install button ===== */
 .install-btn[hidden] { display: none; }
 
@@ -2476,4 +2496,187 @@ body {
   margin-inline: 0;
   transform: none;
   animation: none;
+}
+
+/* Packages page: 3D pictures fill the top of each card. */
+.pkg-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+}
+.pkg-step {
+  padding-top: 0.9rem;
+  border-top: 3px solid var(--accent);
+}
+.pkg-step:first-child { border-color: var(--gold); }
+.req-step-dot[hidden] { display: none; }
+
+/* Six page links: keep them all in view without cutting the name (English labels are longer). */
+@layer components {
+  @media (min-width: 48rem) and (max-width: 55.99rem) {
+    .brand-name {
+      display: none;
+    }
+  }
+  @media (min-width: 64rem) and (max-width: 68rem) {
+    html[lang='en'] .nav-link {
+      padding-inline: 0.45rem;
+    }
+    html[lang='en'] .request-cta {
+      width: 2.75rem;
+      padding-inline: 0;
+      justify-content: center;
+    }
+    html[lang='en'] .request-cta-label {
+      display: none;
+    }
+  }
+  @media (max-width: 30rem) {
+    .mobile-nav ul {
+      gap: 0.1rem;
+    }
+    .mobile-nav-link {
+      padding-inline: 0.42rem;
+    }
+    html[lang='en'] .mobile-nav-link {
+      padding-inline: 0.32rem;
+      font-size: 0.74rem;
+    }
+  }
+  @media (max-width: 21.5rem) {
+    .mobile-nav-link {
+      padding-inline: 0.25rem;
+      font-size: 0.74rem;
+    }
+    html[lang='en'] .mobile-nav-link {
+      padding-inline: 0.2rem;
+      font-size: 0.68rem;
+    }
+  }
+}
+
+/* 3D tour of the packages: always the brand teal, in both themes. */
+.world {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  /* Phones: short enough that the price and the order button show on the first screen. */
+  min-height: clamp(30rem, calc(100svh - 17rem), 43rem);
+  border-radius: 1.75rem;
+  background: linear-gradient(#075a69 35%, #0b7285);
+  color: #fff;
+}
+.world-poster,
+.world-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.world-poster {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.world-canvas {
+  cursor: grab;
+  touch-action: pan-y;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.world-canvas:active { cursor: grabbing; }
+.world-canvas:focus-visible { outline: 3px solid #f6cb57; outline-offset: -6px; }
+.world.is-live .world-canvas { opacity: 1; }
+.world.is-live .world-poster { visibility: hidden; }
+.world-info {
+  width: 100%;
+  min-width: 0;
+  padding: 5rem 1.25rem 1.25rem;
+  background: linear-gradient(transparent, rgb(5 72 85 / 0.88) 34%);
+  pointer-events: none;
+}
+.world-info :is(a, button, .world-tabs) { pointer-events: auto; }
+.world-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.world-price {
+  margin-top: 0.15rem;
+  color: #f6cb57;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.world-order {
+  color: #10232a;
+  background: #f3c246;
+}
+.world-order:hover { background: #ffd363; }
+.world-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
+}
+.world-tabs {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.world-tabs::-webkit-scrollbar { display: none; }
+.world-tab {
+  flex: none;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  background: rgb(5 72 85 / 0.55);
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.world-tab[aria-current] {
+  border-color: #fff;
+  background: #fff;
+  color: #085262;
+}
+.world-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-top: 0.5rem;
+  color: #d3edf2;
+  font-size: 0.9rem;
+}
+.world-hint[hidden] { display: none; }
+.world-hint button {
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+@media (min-width: 48rem) {
+  .world { min-height: 34rem; }
+  .world-info {
+    width: 44%;
+    padding: 2.5rem;
+    background: none;
+  }
+  .world-title { font-size: 2.1rem; }
+  .world-price { font-size: 1.7rem; }
+  .world-tabs { flex-wrap: wrap; }
 }

@@ -1,0 +1,41 @@
+order: 6
+group: work
+price: 1200
+monthly: false
+# نوع الطلب المقابل في نموذج «اطلب مشروعك»
+requestType: software:automation
+# رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
+payUrl: ""
+# إضافات اختيارية يختارها العميل في نموذج الطلب؛ max أقصى عدد من الإضافة نفسها
+addons:
+  - id: template
+    price: 600
+    max: 3
+    ar: "قالب إضافي من الجدول نفسه"
+    en: "Extra template from the same sheet"
+  - id: training
+    price: 200
+    ar: "جلسة تدريب ثانية لفريقك"
+    en: "Second training session for your team"
+ar:
+  title: "أتمتة تقرير أو نموذج عربي"
+  summary: "تملأ الجدول، فيخرج التقرير جاهزاً على قالبك."
+  includes:
+    - "قالب رسمي واحد بهوية جهتك"
+    - "توليد آلي من جدول إكسل"
+    - "إخراج Word وPDF باتجاه عربي سليم"
+    - "جلسة تدريب وملف شرح"
+  excludes: "إدخال البيانات القديمة وأي قالب إضافي"
+  delivery: "التسليم خلال 10 أيام عمل"
+  needs: "اسم التقرير، وكل كم يُصدر، وأين بياناته الآن."
+en:
+  title: "Arabic report or form automation"
+  summary: "Fill in the table and the report comes out ready on your template."
+  includes:
+    - "One official template in your brand"
+    - "Generated automatically from Excel"
+    - "Word and PDF with correct right-to-left layout"
+    - "A training session and a how-to file"
+  excludes: "Entering old data, and any extra template"
+  delivery: "Delivered within 10 working days"
+  needs: "The report name, how often it is issued, and where its data lives now."

@@ -1,0 +1,43 @@
+order: 7
+group: work
+price: 1500
+monthly: true
+# نوع الطلب المقابل في نموذج «اطلب مشروعك»
+requestType: media:content-plan
+# رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
+payUrl: ""
+# إضافات اختيارية يختارها العميل في نموذج الطلب؛ max أقصى عدد من الإضافة نفسها
+addons:
+  - id: posts
+    price: 400
+    monthly: true
+    max: 3
+    ar: "4 منشورات إضافية"
+    en: "4 extra posts"
+  - id: platform
+    price: 250
+    monthly: true
+    ar: "منصة ثالثة"
+    en: "Third platform"
+ar:
+  title: "إدارة محتوى شهرية"
+  summary: "شهر كامل من المحتوى، مكتوب ومصمم ومجدول."
+  includes:
+    - "خطة شهر و12 منشوراً نصاً وتصميماً"
+    - "منصتان من اختيارك"
+    - "النشر بعد اعتمادك"
+    - "تقرير أداء شهري"
+  excludes: "التصوير الميداني وميزانية الإعلانات والرد على الرسائل"
+  delivery: "تجدّدها أو توقفها متى شئت"
+  needs: "روابط حساباتك، والمنصتان، ونوع نشاطك."
+en:
+  title: "Monthly content management"
+  summary: "A full month of content, written, designed and scheduled."
+  includes:
+    - "A monthly plan and 12 posts, text and design"
+    - "Two platforms of your choice"
+    - "Published after you approve"
+    - "A monthly performance report"
+  excludes: "On-site filming, ad budget and replying to messages"
+  delivery: "Renew or stop whenever you like"
+  needs: "Links to your accounts, the two platforms, and your business."

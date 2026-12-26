@@ -84,6 +84,44 @@ const landing = defineCollection({
   }),
 });
 
+const packageText = z.object({
+  title: z.string(),
+  summary: z.string(),
+  includes: z.array(z.string()).min(3),
+  excludes: z.string(),
+  delivery: z.string(),
+  // What the client should write in the order form.
+  needs: z.string(),
+});
+
+// Fixed-price packages at /packages/; each opens the request form with itself preselected (?package=<id>).
+const packages = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/packages' }),
+  schema: z.object({
+    order: z.number(),
+    group: z.enum(['sites', 'stores', 'work']),
+    price: z.number().int().positive(),
+    monthly: z.boolean(),
+    // "<category>:<type>" from REQUEST_CATEGORIES (packages/shared).
+    requestType: z.string().regex(/^[a-z]+:[a-z0-9-]+$/),
+    // Optional payment link shown after ordering; empty = the link is sent after the scope is confirmed.
+    payUrl: z.union([z.literal(''), z.url({ protocol: /^https$/ })]),
+    // Optional extras the client can add in the order form, each with its own price (up to `max` of each).
+    addons: z.array(
+      z.object({
+        id: z.string().regex(/^[a-z]+$/),
+        price: z.number().int().positive(),
+        monthly: z.boolean().default(false),
+        max: z.number().int().positive().default(1),
+        ar: z.string(),
+        en: z.string(),
+      }),
+    ),
+    ar: packageText,
+    en: packageText,
+  }),
+});
+
 const pageMeta = z.object({ title: z.string(), description: z.string() });
 
 const site = defineCollection({
@@ -94,6 +132,7 @@ const site = defineCollection({
       pages: z.object({
         home: pageMeta,
         services: pageMeta,
+        packages: pageMeta,
         projects: pageMeta,
         about: pageMeta,
         contact: pageMeta,
@@ -105,6 +144,7 @@ const site = defineCollection({
     nav: z.object({
       home: z.string(),
       services: z.string(),
+      packages: z.string(),
       projects: z.string(),
       about: z.string(),
       contact: z.string(),
@@ -169,6 +209,33 @@ const site = defineCollection({
       includesLabel: z.string(),
       request: z.string(),
       pricing: z.string(),
+      packagesCta: z.string(),
+    }),
+    packages: z.object({
+      title: z.string(),
+      intro: z.string(),
+      groups: z.object({ sites: z.string(), stores: z.string(), work: z.string() }),
+      excludesLabel: z.string(),
+      monthly: z.string(),
+      order: z.string(),
+      ask: z.string(),
+      stepsTitle: z.string(),
+      steps: z.array(z.object({ title: z.string(), text: z.string() })).length(4),
+      customTitle: z.string(),
+      customText: z.string(),
+      customCta: z.string(),
+      policiesTitle: z.string(),
+      policies: z.array(z.object({ title: z.string(), points: z.array(z.string()) })),
+      docLabel: z.string(),
+      chosenLabel: z.string(),
+      change: z.string(),
+      detailsLabel: z.string(),
+      sentText: z.string(),
+      requestIntro: z.string(),
+      stepLabel: z.string(),
+      world: z.object({ label: z.string(), hint: z.string(), details: z.string(), pause: z.string(), play: z.string() }),
+      pay: z.string(),
+      addons: z.object({ card: z.string(), title: z.string(), hint: z.string(), line: z.string(), total: z.string(), more: z.string(), less: z.string() }),
     }),
     projects: z.object({
       title: z.string(),
@@ -401,6 +468,8 @@ const settings = defineCollection({
     photo: z.string(),
     // WhatsApp number in international form, digits only (e.g. 9665…); empty hides the WhatsApp buttons.
     whatsapp: z.string().regex(/^\d*$/),
+    // Freelance document number shown on the packages page; empty hides the line.
+    freelanceDoc: z.string().regex(/^[\w-]*$/),
     // Google tag IDs; all empty = no tag, no consent banner. Public IDs, not secrets.
     googleTag: z.object({
       ga4: z.string().regex(/^(G-[A-Z0-9]+)?$/),
@@ -411,4 +480,4 @@ const settings = defineCollection({
   }),
 });
 
-export const collections = { services, projects, site, settings, landing };
+export const collections = { services, packages, projects, site, settings, landing };
