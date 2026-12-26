@@ -102,7 +102,6 @@ const packages = defineCollection({
     group: z.enum(['sites', 'stores', 'work']),
     price: z.number().int().positive(),
     monthly: z.boolean(),
-    tone: z.enum(['soft', 'gold']),
     // "<category>:<type>" from REQUEST_CATEGORIES (packages/shared).
     requestType: z.string().regex(/^[a-z]+:[a-z0-9-]+$/),
     // Optional payment link shown after ordering; empty = the link is sent after the scope is confirmed.
@@ -222,6 +221,7 @@ const site = defineCollection({
       detailsLabel: z.string(),
       sentText: z.string(),
       requestIntro: z.string(),
+      world: z.object({ label: z.string(), hint: z.string(), details: z.string(), pause: z.string(), play: z.string() }),
       pay: z.string(),
     }),
     projects: z.object({

@@ -2478,18 +2478,13 @@ body {
   animation: none;
 }
 
-/* Packages page: tinted stage for the illustration (its cards are white in both themes). */
-.pkg-art {
-  padding: 1.25rem 1.25rem 0.75rem;
-}
-.pkg-art.is-soft { background: #e1f3f6; }
-.pkg-art.is-gold { background: #fbf4dc; }
+/* Packages page: 3D pictures fill the top of each card. */
 .pkg-art img {
   display: block;
   width: 100%;
-  max-width: 26rem;
   height: auto;
-  margin-inline: auto;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
 }
 .pkg-step {
   padding-top: 0.9rem;
@@ -2540,4 +2535,127 @@ body {
       font-size: 0.68rem;
     }
   }
+}
+
+/* 3D tour of the packages: always the brand teal, in both themes. */
+.world {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  min-height: 43rem;
+  border-radius: 1.75rem;
+  background: linear-gradient(#075a69 35%, #0b7285);
+  color: #fff;
+}
+.world-poster,
+.world-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.world-poster {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.world-canvas {
+  cursor: grab;
+  touch-action: pan-y;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.world-canvas:active { cursor: grabbing; }
+.world-canvas:focus-visible { outline: 3px solid #f6cb57; outline-offset: -6px; }
+.world.is-live .world-canvas { opacity: 1; }
+.world.is-live .world-poster { visibility: hidden; }
+.world-info {
+  width: 100%;
+  min-width: 0;
+  padding: 5rem 1.25rem 1.25rem;
+  background: linear-gradient(transparent, rgb(5 72 85 / 0.88) 34%);
+  pointer-events: none;
+}
+.world-info :is(a, button, .world-tabs) { pointer-events: auto; }
+.world-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.world-price {
+  margin-top: 0.15rem;
+  color: #f6cb57;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.world-order {
+  color: #10232a;
+  background: #f3c246;
+}
+.world-order:hover { background: #ffd363; }
+.world-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
+}
+.world-tabs {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.world-tabs::-webkit-scrollbar { display: none; }
+.world-tab {
+  flex: none;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  background: rgb(5 72 85 / 0.55);
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.world-tab[aria-current] {
+  border-color: #fff;
+  background: #fff;
+  color: #085262;
+}
+.world-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-top: 0.5rem;
+  color: #d3edf2;
+  font-size: 0.9rem;
+}
+.world-hint[hidden] { display: none; }
+.world-hint button {
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+@media (min-width: 48rem) {
+  .world { min-height: 34rem; }
+  .world-info {
+    width: 44%;
+    padding: 2.5rem;
+    background: none;
+  }
+  .world-title { font-size: 2.1rem; }
+  .world-price { font-size: 1.7rem; }
+  .world-tabs { flex-wrap: wrap; }
 }

@@ -174,6 +174,12 @@ packages:
   detailsLabel: Order details
   sentText: Your order arrived. Within one working day you receive a written confirmation of the scope, delivery date and payment method.
   requestIntro: Your package and its price are set. Add your business details and contact, and I confirm the order within one working day.
+  world:
+    label: A 3D tour of the eight services
+    hint: Drag the scene to see it from every side
+    details: Package details
+    pause: Stop motion
+    play: Play motion
   pay: Pay now
 
 projects:

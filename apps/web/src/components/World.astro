@@ -1,0 +1,131 @@
+---
+// 3D tour of the packages. Without JavaScript, WebGL or a fast connection the picture and the links stay.
+import Icon from './Icon.astro';
+import { getPackages, getSite, localePath, priceLabel, url, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const k = (await getSite(lang)).packages;
+const items = (await getPackages()).map((p) => ({
+  id: p.id,
+  title: p.data[lang].title,
+  price: priceLabel(p.data.price, lang) + (p.data.monthly ? ` ${k.monthly}` : ''),
+}));
+const first = items[0]!;
+const art = (file: string) => url(`images/packages/${lang === 'en' ? 'en/' : ''}${file}.webp`);
+const orderUrl = `${localePath(lang, '/request/')}?package=`;
+---
+
+<div class="world mt-8" data-world data-lang={lang} data-order={orderUrl} data-items={JSON.stringify(items)}>
+  <picture>
+    <source media="(min-width: 48rem)" srcset={art('world-wide')} width="1600" height="720" />
+    <img class="world-poster" src={art('world')} alt="" width="900" height="1300" decoding="async" />
+  </picture>
+  <canvas class="world-canvas" tabindex="0" role="img" aria-label={k.world.label} data-world-canvas hidden></canvas>
+  <div class="world-info" data-world-words>
+    <h2 class="world-title" data-world-title>{first.title}</h2>
+    <p class="world-price" data-world-price>{first.price}</p>
+    <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <a class="btn world-order" href={orderUrl + first.id} data-world-order>
+        {k.order}
+        <Icon name="arrow" size={18} class="rtl:-scale-x-100" />
+      </a>
+      <a class="world-more" href={`#${first.id}`} data-world-more>{k.world.details}</a>
+    </div>
+    <div class="world-tabs">
+      {
+        items.map((p, i) => (
+          <a href={`#${p.id}`} class="world-tab" aria-current={i === 0 ? 'true' : undefined} data-world-tab={p.id}>
+            {p.title}
+          </a>
+        ))
+      }
+    </div>
+    <p class="world-hint" data-world-hint hidden>
+      {k.world.hint}
+      <button type="button" data-world-motion data-pause={k.world.pause} data-play={k.world.play}>{k.world.pause}</button>
+    </p>
+  </div>
+</div>
+
+<script>
+  type Item = { id: string; title: string; price: string };
+  const root = document.querySelector<HTMLElement>('[data-world]');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (root && !saveData) {
+    const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-world-${name}]`)!;
+    const items: Item[] = JSON.parse(root.dataset.items!);
+    const canvas = $<HTMLCanvasElement>('canvas');
+    const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-world-tab]')];
+    const button = $<HTMLButtonElement>('motion');
+    let index = 0;
+    let motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tour = motion;
+    let visible = false;
+    let stage: Awaited<ReturnType<(typeof import('../world/stage.js'))['mount']>> | undefined;
+
+    const select = (next: number) => {
+      index = next;
+      const item = items[index]!;
+      $('title').textContent = item.title;
+      $('price').textContent = item.price;
+      $<HTMLAnchorElement>('order').href = root.dataset.order + item.id;
+      $<HTMLAnchorElement>('more').href = `#${item.id}`;
+      tabs.forEach((tab, i) => (i === index ? tab.setAttribute('aria-current', 'true') : tab.removeAttribute('aria-current')));
+      const tab = tabs[index]!;
+      const strip = tab.parentElement!;
+      strip.scrollTo({ left: tab.offsetLeft - strip.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2, behavior: motion ? 'smooth' : 'auto' });
+      stage?.show(item.id);
+    };
+    const label = () => (button.textContent = (motion ? button.dataset.pause : button.dataset.play) ?? '');
+    const setMotion = (on: boolean) => {
+      motion = on;
+      tour = false;
+      label();
+      stage?.setMotion(on);
+    };
+    const start = async () => {
+      try {
+        const { mount } = await import('../world/stage.js');
+        canvas.hidden = false;
+        stage = await mount(canvas, { lang: root.dataset.lang!, id: items[index]!.id, still: !motion, words: $('words'), onSlow: () => setMotion(false) });
+      } catch {
+        canvas.hidden = true; // no WebGL: the picture and the links do the job
+        return;
+      }
+      root.classList.add('is-live');
+      $('hint').hidden = false;
+      label();
+      stage.run(visible && motion);
+      tabs.forEach((tab, i) =>
+        tab.addEventListener('click', (e) => {
+          e.preventDefault();
+          tour = false;
+          select(i);
+        }),
+      );
+      canvas.addEventListener('pointerdown', () => (tour = false));
+      button.addEventListener('click', () => setMotion(!motion));
+      document.addEventListener('visibilitychange', () => stage!.run(visible && motion && !document.hidden));
+      setInterval(() => {
+        if (tour && visible && !document.hidden) select((index + 1) % items.length);
+      }, 7500);
+    };
+    let begun = false;
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry!.isIntersecting;
+        stage?.run(visible && motion);
+        if (visible && !begun) {
+          begun = true;
+          if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1500 });
+          else setTimeout(start, 300);
+        }
+      },
+      { rootMargin: '80px' },
+    ).observe(root);
+  }
+</script>

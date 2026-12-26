@@ -2,7 +2,6 @@ order: 6
 group: work
 price: 1200
 monthly: false
-tone: gold
 # نوع الطلب المقابل في نموذج «اطلب مشروعك»
 requestType: software:automation
 # رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق

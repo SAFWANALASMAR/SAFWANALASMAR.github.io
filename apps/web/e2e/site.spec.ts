@@ -390,6 +390,21 @@ test.describe('packages', () => {
     expect(String(sent.description)).toMatch(/^الباقة: تجهيز متجر سلة: الأساسية — 850 ريالاً\n\nمتجر عطور/);
   });
 
+  test('the 3D tour builds a scene, switches package and points the order at it', async ({ page }) => {
+    const violations = watchCsp(page);
+    // Reduced motion: the finished scene is drawn once, with no looping frames to wait for.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/packages/');
+    await page.getByRole('button', { name: 'رفض' }).click();
+    await expect(page.locator('.world.is-live')).toBeVisible({ timeout: 20_000 });
+    await page.locator('[data-world-tab="docs"]').click();
+    await expect(page.locator('[data-world-title]')).toHaveText('أتمتة تقرير أو نموذج عربي');
+    await expect(page.locator('[data-world-order]')).toHaveAttribute('href', /\?package=docs$/);
+    await expect(page.locator('[data-world-tab][aria-current]')).toHaveCount(1);
+    await expect(page.locator('[data-world-motion]')).toHaveText('تشغيل الحركة');
+    expect(violations).toEqual([]);
+  });
+
   test('ignores an unknown package and keeps the four-step form', async ({ page }) => {
     await page.goto('/request/?package=toString');
     await expect(page.locator('[data-chosen]')).toBeHidden();

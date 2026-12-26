@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import World from '../components/World.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { getPackages, getSettings, getSite, localePath, priceLabel, url, whatsapp, type Lang } from '../lib/i18n';
 
@@ -43,6 +44,7 @@ const jsonLd = {
 <Base lang={lang} path="/packages/" title={t.meta.pages.packages.title} description={t.meta.pages.packages.description} jsonLd={jsonLd}>
   <section class="container-x pt-14 sm:pt-20">
     <SectionHeading as="h1" icon="cart" title={k.title} intro={k.intro} />
+    <World lang={lang} />
   </section>
 
   {
@@ -54,8 +56,8 @@ const jsonLd = {
             const d = p.data[lang];
             return (
               <article id={p.id} class="card card-hover reveal flex scroll-mt-28 flex-col overflow-hidden" data-package={p.id}>
-                <div class:list={['pkg-art', p.data.tone === 'gold' ? 'is-gold' : 'is-soft']} aria-hidden="true">
-                  <img src={url(`images/packages/${p.id}.webp`)} alt="" width="900" height="720" loading="lazy" decoding="async" />
+                <div class="pkg-art" aria-hidden="true">
+                  <img src={url(`images/packages/${lang === 'en' ? 'en/' : ''}${p.id}.webp`)} alt="" width="1000" height="800" loading="lazy" decoding="async" />
                 </div>
                 <div class="flex flex-1 flex-col p-6">
                   <h3 class="text-xl leading-snug font-bold text-text">{d.title}</h3>

@@ -2,7 +2,6 @@ order: 4
 group: stores
 price: 850
 monthly: false
-tone: soft
 # نوع الطلب المقابل في نموذج «اطلب مشروعك»
 requestType: software:store
 # رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق

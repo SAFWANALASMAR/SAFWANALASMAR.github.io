@@ -2,7 +2,6 @@ order: 7
 group: work
 price: 1500
 monthly: true
-tone: soft
 # نوع الطلب المقابل في نموذج «اطلب مشروعك»
 requestType: media:content-plan
 # رابط الدفع للباقة (من سلة أو بوابة دفع). فارغ = يصل العميل رابط الدفع بعد تأكيد النطاق
