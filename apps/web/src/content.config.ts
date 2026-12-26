@@ -232,6 +232,7 @@ const site = defineCollection({
       detailsLabel: z.string(),
       sentText: z.string(),
       requestIntro: z.string(),
+      stepLabel: z.string(),
       world: z.object({ label: z.string(), hint: z.string(), details: z.string(), pause: z.string(), play: z.string() }),
       pay: z.string(),
       addons: z.object({ card: z.string(), title: z.string(), hint: z.string(), line: z.string(), total: z.string(), more: z.string(), less: z.string() }),

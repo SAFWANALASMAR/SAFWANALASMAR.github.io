@@ -71,6 +71,7 @@ const isActive = (linkPath: string) =>
         href={localePath(other, path)}
         lang={other}
         hreflang={other}
+        data-switch-lang
         aria-label={t.nav.switchLangLabel}
         class="ctrl-btn h-10 gap-1.5 px-3 text-sm font-semibold sm:h-11 sm:px-4 sm:text-base"
       >
@@ -118,6 +119,10 @@ const isActive = (linkPath: string) =>
 }
 
 <script>
+
+  // Keep ?package= and the like when switching language.
+  const other = document.querySelector<HTMLAnchorElement>('[data-switch-lang]');
+  if (other && location.search) other.href += location.search;
 
   const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
   const root = document.documentElement;

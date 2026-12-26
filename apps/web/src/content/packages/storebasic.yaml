@@ -21,7 +21,7 @@ addons:
   - id: whatsapp
     price: 200
     ar: "ربط كتالوج واتساب"
-    en: "WhatsApp catalog link"
+    en: "WhatsApp catalog connection"
 ar:
   title: "تجهيز متجر سلة: الأساسية"
   summary: "متجر مرتب على سلة، تستلمه جاهزاً للبيع."
@@ -30,7 +30,7 @@ ar:
     - "3 بنرات بهوية متجرك"
     - "ضبط الدفع والشحن والصفحات"
     - "شرح لوحة المتجر 30 دقيقة"
-  excludes: "اشتراك سلة والثيم المدفوع والنطاق وتصوير المنتجات"
+  excludes: "اشتراك سلة والثيم المدفوع والنطاق وتصوير المنتجات وميزانية الإعلان"
   delivery: "التسليم خلال 7 أيام عمل"
   needs: "رابط متجرك على سلة، ونوع نشاطك، وعدد منتجاتك."
 en:
@@ -41,6 +41,6 @@ en:
     - "3 banners in your brand"
     - "Payment, shipping and pages set up"
     - "A 30-minute walkthrough of the dashboard"
-  excludes: "Salla subscription, paid theme, domain and product photography"
+  excludes: "Salla subscription, paid theme, domain, product photography and ad budget"
   delivery: "Delivered within 7 working days"
   needs: "Your Salla store link, your business, and how many products you have."

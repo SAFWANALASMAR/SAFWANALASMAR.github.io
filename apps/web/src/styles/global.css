@@ -1730,7 +1730,7 @@ body {
   .req-step-dot.is-current .req-step-num {
     border-color: var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
   .req-step-dot.is-done .req-step-num {
     border-color: var(--gold);
@@ -1850,7 +1850,7 @@ body {
   .req-chip:has(input:checked) {
     border-color: var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
   .req-tick {
     display: none;
@@ -2469,13 +2469,13 @@ body {
 div.req-addon { cursor: default; }
 .req-addon.is-on { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 70%, transparent); }
 .req-addon-tick { display: grid; place-items: center; flex-shrink: 0; width: 1.75rem; height: 1.75rem; border-radius: 0.55rem; border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent); color: transparent; }
-.req-addon:has(input:checked) .req-addon-tick { background: var(--accent); border-color: var(--accent); color: #fff; }
+.req-addon:has(input:checked) .req-addon-tick { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .req-qty { display: flex; align-items: center; flex-shrink: 0; gap: 0.35rem; }
 .req-qty button { width: 2.75rem; height: 2.75rem; border-radius: 0.8rem; border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent); font-size: 1.35rem; font-weight: 700; line-height: 1; color: var(--accent); cursor: pointer; }
 .req-qty button:disabled { opacity: 0.35; cursor: not-allowed; }
 .req-qty button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .req-qty output { min-width: 1.75rem; text-align: center; font-weight: 700; color: var(--text); }
-.req-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; padding: 1rem 1.25rem; border-radius: 1rem; background: var(--accent); color: #fff; font-weight: 600; }
+.req-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; padding: 1rem 1.25rem; border-radius: 1rem; background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .req-total[hidden] { display: none; }
 .req-total strong { font-size: 1.35rem; }
 
@@ -2564,7 +2564,8 @@ div.req-addon { cursor: default; }
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  min-height: 43rem;
+  /* Phones: short enough that the price and the order button show on the first screen. */
+  min-height: clamp(30rem, calc(100svh - 17rem), 43rem);
   border-radius: 1.75rem;
   background: linear-gradient(#075a69 35%, #0b7285);
   color: #fff;

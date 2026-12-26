@@ -21,7 +21,7 @@ ar:
   title: "أتمتة تقرير أو نموذج عربي"
   summary: "تملأ الجدول، فيخرج التقرير جاهزاً على قالبك."
   includes:
-    - "قالب رسمي واحد بهويتكم"
+    - "قالب رسمي واحد بهوية جهتك"
     - "توليد آلي من جدول إكسل"
     - "إخراج Word وPDF باتجاه عربي سليم"
     - "جلسة تدريب وملف شرح"
@@ -29,7 +29,7 @@ ar:
   delivery: "التسليم خلال 10 أيام عمل"
   needs: "اسم التقرير، وكل كم يُصدر، وأين بياناته الآن."
 en:
-  title: "Arabic report automation"
+  title: "Arabic report or form automation"
   summary: "Fill in the table and the report comes out ready on your template."
   includes:
     - "One official template in your brand"

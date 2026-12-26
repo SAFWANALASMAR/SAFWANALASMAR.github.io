@@ -15,8 +15,8 @@ addons:
     en: "Extra page"
   - id: english
     price: 700
-    ar: "نسخة إنجليزية من الموقع"
-    en: "English version of the site"
+    ar: "نسخة إنجليزية من الموقع حتى 5 صفحات"
+    en: "English version of the site, up to 5 pages"
   - id: copy
     price: 500
     ar: "كتابة نصوص الموقع حتى 5 صفحات"
@@ -34,7 +34,7 @@ ar:
     - "نموذج تواصل يصل بريدك"
     - "تهيئة أساسية لبحث قوقل"
     - "دليل استخدام وجولتا تعديل"
-  excludes: "النطاق والتصوير وكتابة المحتوى الطويل"
+  excludes: "النطاق والاستضافة والتصوير وكتابة النصوص"
   delivery: "التسليم خلال 14 يوم عمل"
   needs: "نوع نشاطك، والصفحات التي تريدها، ومواقع تعجبك."
 en:
@@ -45,6 +45,6 @@ en:
     - "Contact form that reaches your inbox"
     - "Basic setup for Google search"
     - "User guide and two rounds of edits"
-  excludes: "Domain, photography and long-form writing"
+  excludes: "Domain, hosting, photography and copywriting"
   delivery: "Delivered within 14 working days"
   needs: "Your business, the pages you want, and websites you like."

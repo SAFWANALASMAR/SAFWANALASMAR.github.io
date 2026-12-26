@@ -63,7 +63,7 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
       data-u={mail.u}
       data-d={mail.d}
       data-subject={r.subject}
-      data-status-text={JSON.stringify({ ...t.contact.status, pickService: r.pickService, pickType: r.pickType, details: t.packages.detailsLabel, sentPackage: t.packages.sentText, introPackage: t.packages.requestIntro, packageLine: ar ? 'الباقة' : 'Package', monthly: t.packages.monthly, addonsLine: t.packages.addons.line, totalLine: t.packages.addons.total })}
+      data-status-text={JSON.stringify({ ...t.contact.status, pickService: r.pickService, pickType: r.pickType, details: t.packages.detailsLabel, sentPackage: t.packages.sentText, introPackage: t.packages.requestIntro, packageLine: ar ? 'الباقة' : 'Package', monthly: t.packages.monthly, packageStep: t.packages.stepLabel, addonsLine: t.packages.addons.line, totalLine: t.packages.addons.total })}
       data-packages={JSON.stringify(packages)}
       novalidate
     >
@@ -88,7 +88,7 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
             <strong class="text-lg" data-chosen-title></strong>
             <span class="ms-2 font-bold text-accent" data-chosen-price></span>
           </p>
-          <a href={localePath(lang, '/packages/')} class="font-semibold text-accent hover:underline">{t.packages.change}</a>
+          <a href={localePath(lang, '/packages/')} class="inline-flex min-h-11 items-center font-semibold text-accent hover:underline">{t.packages.change}</a>
         </div>
 
         <!-- Step 1: category and type -->
@@ -171,7 +171,7 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
                     const data = { 'data-addon': a.id, 'data-label': a[lang], 'data-price': a.price, 'data-max': a.max, 'data-monthly': a.monthly ? '' : undefined };
                     return a.max === 1 ? (
                       <label class="req-card req-addon" {...data}>
-                        <input type="checkbox" />
+                        <input type="checkbox" autocomplete="off" />
                         {label}
                         <span class="req-addon-tick" aria-hidden="true"><Icon name="check" size={16} /></span>
                       </label>
@@ -180,7 +180,7 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
                         {label}
                         <span class="req-qty">
                           <button type="button" data-less aria-label={`${t.packages.addons.less}: ${a[lang]}`} disabled>−</button>
-                          <output data-qty dir="ltr">0</output>
+                          <output data-qty dir="ltr" aria-label={a[lang]}>0</output>
                           <button type="button" data-more aria-label={`${t.packages.addons.more}: ${a[lang]}`}>+</button>
                         </span>
                       </div>
@@ -190,10 +190,6 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
               </div>
             ))
           }
-          <p class="req-total" data-total-row hidden>
-            <span>{t.packages.addons.total}</span>
-            <strong data-total aria-live="polite"></strong>
-          </p>
           <label for="req-desc" class="req-legend mt-8 block" data-desc-label>{r.descLabel}</label>
           <textarea
             id="req-desc"
@@ -309,6 +305,10 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
           </p>
         </fieldset>
 
+        <p class="req-total mt-8" data-total-row aria-live="polite" aria-atomic="true" hidden>
+          <span>{t.packages.addons.total}</span>
+          <strong data-total></strong>
+        </p>
         <p data-status role="status" aria-live="polite" class="mt-4 text-sm font-medium empty:hidden"></p>
 
         <div class="req-nav mt-8 flex flex-wrap items-center justify-between gap-3">
@@ -448,6 +448,14 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
       }
     });
     back.addEventListener('click', () => show(at - 1));
+    // "instagram.com/shop" is a fine answer: complete it to a full link before it is checked.
+    const link = form.querySelector<HTMLInputElement>('#req-link')!;
+    const completeLink = () => {
+      const typed = link.value.trim();
+      if (typed && !/^[a-z]+:/i.test(typed)) link.value = `https://${typed}`;
+    };
+    link.addEventListener('change', completeLink);
+    link.addEventListener('keydown', (e) => e.key === 'Enter' && completeLink());
 
     // Extras of the chosen package: how many of each, and the total they lead to.
     const priceLang = form.dataset.lang === 'en' ? 'en' : 'ar';
@@ -460,7 +468,12 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
       const { amount, monthly } = chosenPackage!;
       return totalLabel(amounts(true) + (monthly ? 0 : amount), amounts(false) + (monthly ? amount : 0), priceLang, text.monthly ?? '');
     };
+    // Choices survive a reload, the Back button and the language switch (this tab only; cleared once sent).
+    const store = `order:${packageId}`;
     const syncExtras = () => {
+      try {
+        sessionStorage.setItem(store, JSON.stringify(Object.fromEntries(extras.map((el) => [el.dataset.addon, quantity(el)]))));
+      } catch {}
       form.querySelector('[data-total]')!.textContent = total();
       // The payment link is for the package as listed; with extras, the link follows the confirmation.
       form.querySelector<HTMLElement>('[data-pay]')!.hidden = !chosenPackage!.payUrl || extras.some((el) => quantity(el) > 0);
@@ -468,17 +481,27 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
     extras.forEach((el) => {
       const less = el.querySelector<HTMLButtonElement>('[data-less]');
       const more = el.querySelector<HTMLButtonElement>('[data-more]');
+      const input = el.querySelector('input');
+      const set = (n: number) => {
+        if (input) input.checked = n > 0;
+        else {
+          el.querySelector('[data-qty]')!.textContent = String(n);
+          el.classList.toggle('is-on', n > 0);
+          less!.disabled = n === 0;
+          more!.disabled = n === Number(el.dataset.max);
+        }
+      };
       const change = (by: number) => {
-        const n = quantity(el) + by;
-        el.querySelector('[data-qty]')!.textContent = String(n);
-        el.classList.toggle('is-on', n > 0);
-        less!.disabled = n === 0;
-        more!.disabled = n === Number(el.dataset.max);
+        set(quantity(el) + by);
         syncExtras();
       };
       less?.addEventListener('click', () => change(-1));
       more?.addEventListener('click', () => change(1));
-      el.querySelector('input')?.addEventListener('change', syncExtras);
+      input?.addEventListener('change', syncExtras);
+      try {
+        const saved = Number(JSON.parse(sessionStorage.getItem(store) ?? '{}')[el.dataset.addon!]) || 0;
+        set(Math.max(0, Math.min(Number(el.dataset.max), Math.trunc(saved))));
+      } catch {}
     });
     const packageLines = () => {
       const { title, price } = chosenPackage!;
@@ -534,6 +557,11 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      // Enter in an earlier step means "next", not "send".
+      if (at < route.length - 1) {
+        next.click();
+        return;
+      }
       if (!validStep()) return;
       const request = collect();
       const lang = request.lang === 'en' ? 'en' : 'ar';
@@ -562,6 +590,9 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
         const result = await res.json().catch(() => ({ ok: false, error: 'unavailable' }));
         if (result.ok) {
           done();
+          try {
+            sessionStorage.removeItem(store);
+          } catch {}
           window.dispatchEvent(new CustomEvent('lead', { detail: { form: 'request', service: request.categories?.join(',') ?? '' } }));
         }
         else status.textContent = text[result.error] ?? text.unavailable ?? '';
@@ -604,6 +635,7 @@ const stageIcons: IconName[] = ['sparkles', 'document', 'check'];
       dots.forEach((d, i) => {
         d.hidden = !route.includes(i);
         d.querySelector('.req-step-num')!.textContent = String(route.indexOf(i) + 1);
+        if (i === 1) d.querySelector('.req-step-label')!.textContent = text.packageStep ?? '';
       });
       if (chosenPackage.payUrl) {
         const pay = form.querySelector<HTMLAnchorElement>('[data-pay]')!;

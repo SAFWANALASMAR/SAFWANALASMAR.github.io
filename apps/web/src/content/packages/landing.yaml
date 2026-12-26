@@ -34,7 +34,7 @@ ar:
     - "نموذج طلب أو زر واتساب"
     - "عربية كاملة ومتوافقة مع الجوال"
     - "جولتا تعديل"
-  excludes: "النطاق والتصوير وميزانية الإعلان"
+  excludes: "النطاق والاستضافة والتصوير وكتابة النصوص وميزانية الإعلان"
   delivery: "التسليم خلال 7 أيام عمل"
   needs: "نوع نشاطك، والهدف من الصفحة، ورابط شعارك وصورك إن وُجد."
 en:
@@ -45,6 +45,6 @@ en:
     - "Order form or WhatsApp button"
     - "Fully Arabic and mobile-ready"
     - "Two rounds of edits"
-  excludes: "Domain, photography and ad budget"
+  excludes: "Domain, hosting, photography, copywriting and ad budget"
   delivery: "Delivered within 7 working days"
   needs: "Your business, the goal of the page, and a link to your logo and photos if you have them."

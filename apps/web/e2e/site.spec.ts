@@ -437,8 +437,8 @@ test.describe('packages', () => {
     await page.goto('/request/?package=content');
     await page.locator('[data-addons="content"] [data-addon="posts"] [data-more]').click();
     await expect(page.locator('[data-total]')).toHaveText('1,900 ريال شهرياً');
+    // The choice made in Arabic is still there in English.
     await page.goto('/en/request/?package=content');
-    await page.locator('[data-addons="content"] [data-addon="posts"] [data-more]').click();
     await expect(page.locator('[data-total]')).toHaveText('SAR 1,900 per month');
   });
 
@@ -446,6 +446,46 @@ test.describe('packages', () => {
     await page.goto('/request/');
     await expect(page.locator('[data-addons]:visible')).toHaveCount(0);
     await expect(page.locator('[data-total]')).toBeHidden();
+  });
+
+  test('extras, their total and the order stay in step after a reload and a language switch', async ({ page }) => {
+    await page.goto('/request/?package=landing');
+    const card = (id: string) => page.locator(`[data-addons="landing"] [data-addon="${id}"]`);
+    await card('english').click();
+    await card('section').locator('[data-more]').click();
+    await page.reload();
+    await expect(card('english').locator('input')).toBeChecked();
+    await expect(card('section').locator('[data-qty]')).toHaveText('1');
+    await expect(page.locator('[data-total]')).toHaveText('1,330 ريالاً');
+    await page.locator('header a[hreflang="en"]').click();
+    await expect(page).toHaveURL(/\/en\/request\/\?package=landing$/);
+    await expect(page.locator('[data-total]')).toHaveText('SAR 1,330');
+  });
+
+  test('the total stays in sight on the contact step', async ({ page }) => {
+    await page.goto('/request/?package=consult');
+    await page.locator('[data-addons="consult"] [data-more]').click();
+    await page.locator('#req-desc').fill('استشارة عن متجر جديد.');
+    await page.locator('[data-next]').click();
+    await expect(page.locator('#req-name')).toBeVisible();
+    await expect(page.locator('[data-total]')).toBeVisible();
+    await expect(page.locator('[data-total]')).toHaveText('360 ريالاً');
+  });
+
+  test('Enter on the first step moves on instead of sending, and a bare link gets its https', async ({ page }) => {
+    await stubTurnstile(page);
+    let calls = 0;
+    await page.route('**/api/project-request', async (route) => {
+      calls++;
+      await route.fulfill({ json: { ok: true } });
+    });
+    await page.goto('/request/?package=landing');
+    await page.locator('#req-desc').fill('صفحة لمحل قهوة جديد.');
+    await page.locator('#req-link').fill('instagram.com/shop');
+    await page.locator('#req-link').press('Enter');
+    await expect(page.locator('#req-name')).toBeVisible();
+    await expect(page.locator('#req-link')).toHaveValue('https://instagram.com/shop');
+    expect(calls).toBe(0);
   });
 
   test('the 3D tour builds a scene, switches package and points the order at it', async ({ page }) => {
