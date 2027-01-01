@@ -256,6 +256,33 @@ test('the live project is promoted on the home page', async ({ page }) => {
   await expect(page.locator('.rating-stars svg')).toHaveCount(5);
 });
 
+test('the hero scene plays with the scroll and ends on the dashboard', async ({ page }) => {
+  const violations = watchCsp(page);
+  await page.goto('/');
+  const scene = page.locator('[data-scene]');
+  await expect(scene).toHaveClass(/is-live/, { timeout: 15_000 });
+  await expect(scene.locator('li.is-on')).toHaveText('ملفات وأوراق متفرقة');
+  await page.locator('.hero-statement').scrollIntoViewIfNeeded();
+  await expect(scene.locator('li.is-on')).toHaveText('وتصير نظاماً تتابعه بنظرة');
+  expect(violations).toEqual([]);
+});
+
+test('with reduced motion the hero shows one still picture and all its lines', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('.scene-still')).toBeVisible();
+  await expect(page.locator('.scene-steps li').nth(0)).toHaveCSS('opacity', '1');
+  await expect(page.locator('.scene-steps li').nth(2)).toHaveCSS('opacity', '1');
+  await expect(page.locator('.scene.is-live')).toHaveCount(0);
+});
+
+test('unfilled fields never show on project pages', async ({ page }) => {
+  for (const id of ['archive-automation', 'nashr-platform', 'feasibility-studies', 'nonprofit-digital-transformation']) {
+    await page.goto(`/projects/${id}/`);
+    await expect(page.locator('main')).not.toContainText('【');
+  }
+});
+
 test('the savings calculator updates as the sliders move', async ({ page }) => {
   await page.goto('/services/');
   const calc = page.locator('[data-calc]');

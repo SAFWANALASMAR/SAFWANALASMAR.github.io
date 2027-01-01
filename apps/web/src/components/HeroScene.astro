@@ -1,0 +1,159 @@
+---
+// Scroll story beside the hero: scattered papers gather into a stack, then become one dashboard.
+// The frames are pre-rendered pictures (scripts/hero-scene) drawn on a canvas. Without JavaScript, with reduced motion or with
+// data saving on, one still picture stays.
+import { url } from '../lib/i18n';
+
+interface Props {
+  label: string;
+  steps: string[];
+}
+
+const { label, steps } = Astro.props;
+const FRAMES = 56;
+const img = (file: string) => url(`images/scene/${file}`);
+---
+
+<div class="scene" data-scene data-frames={FRAMES} data-m={img('m/00.avif')} data-d={img('d/00.avif')}>
+  <div class="scene-pin" data-scene-pin>
+    <div class="scene-stage">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset={img('last.webp')} />
+        <source type="image/avif" srcset={img('first.avif')} />
+        <img class="scene-still" src={img('first.webp')} alt={label} width="560" height="560" decoding="async" fetchpriority="high" />
+      </picture>
+      <noscript><img class="scene-last" src={img('last.webp')} alt={label} width="560" height="560" /></noscript>
+      <canvas aria-hidden="true" data-scene-canvas></canvas>
+    </div>
+    <ol class="scene-steps">
+      {steps.map((step, i) => <li class:list={{ 'is-on': i === 0 }}>{step}</li>)}
+    </ol>
+  </div>
+</div>
+
+<script>
+  const NEAR = 8; // decoded frames kept on each side of the current one: caps memory on phones
+  const scene = document.querySelector<HTMLElement>('[data-scene]');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  const still = saveData || !('createImageBitmap' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const play = (scene: HTMLElement) => {
+    const pin = scene.querySelector<HTMLElement>('[data-scene-pin]')!;
+    const canvas = scene.querySelector<HTMLCanvasElement>('[data-scene-canvas]')!;
+    const ctx = canvas.getContext('2d')!;
+    const steps = [...scene.querySelectorAll('li')];
+    const total = Number(scene.dataset.frames);
+    const files: Blob[] = [];
+    const ready = new Map<number, ImageBitmap>();
+    const busy = new Set<number>();
+    let target = 0; // frame the scroll position asks for
+    let wanted = 0; // closest downloaded frame to it
+    let drawn = -1;
+    let shown = 0;
+    let queued = 0;
+    let start = 0;
+    let end = 1;
+
+    /** The frame closest to `i` that passes `has`, or -1. */
+    const nearest = (i: number, has: (j: number) => boolean) => {
+      for (let d = 0; d < total; d++) for (const j of [i - d, i + d]) if (has(j)) return j;
+      return -1;
+    };
+    /** Only a frame that improves the picture on screen is worth a redraw. */
+    const closer = (i: number) => drawn < 0 || Math.abs(i - target) < Math.abs(drawn - target);
+    const decode = async (i: number) => {
+      const file = files[i];
+      if (!file || ready.has(i) || busy.has(i)) return;
+      busy.add(i);
+      try {
+        const bitmap = await createImageBitmap(file);
+        if (Math.abs(i - wanted) > NEAR) bitmap.close();
+        else {
+          ready.set(i, bitmap);
+          if (closer(i)) ask();
+        }
+      } catch {
+        // A frame that cannot be decoded is skipped; with none (no AVIF support) the still picture stays.
+      }
+      busy.delete(i);
+    };
+    const update = () => {
+      queued = 0;
+      const p = Math.min(1, Math.max(0, (start - scene.getBoundingClientRect().top) / (start - end)));
+      const step = p < 0.3 ? 0 : p < 0.62 ? 1 : 2;
+      if (step !== shown) {
+        shown = step;
+        steps.forEach((li, i) => li.classList.toggle('is-on', i === step));
+      }
+      target = Math.round(p * (total - 1));
+      wanted = nearest(target, (j) => !!files[j]);
+      if (wanted < 0) return;
+      for (const [j, bitmap] of ready) {
+        if (Math.abs(j - wanted) > NEAR) {
+          bitmap.close();
+          ready.delete(j);
+        }
+      }
+      for (let d = 0; d <= NEAR; d++) {
+        decode(wanted + d);
+        decode(wanted - d);
+      }
+      const i = nearest(target, (j) => ready.has(j));
+      if (i < 0 || i === drawn) return;
+      drawn = i;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(ready.get(i)!, 0, 0, canvas.width, canvas.height);
+      scene.classList.add('is-live');
+    };
+    const ask = () => {
+      queued ||= requestAnimationFrame(update);
+    };
+    const measure = () => {
+      const size = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 1.6));
+      // The story starts as the scene comes into view and ends when the pinned part is about to leave.
+      start = Math.min(scene.getBoundingClientRect().top + scrollY, innerHeight * 0.62);
+      end = parseFloat(getComputedStyle(pin).top) - (scene.offsetHeight - pin.offsetHeight);
+      if (canvas.width !== size) {
+        canvas.width = canvas.height = size;
+        drawn = -1;
+      }
+      ask();
+    };
+    const load = async () => {
+      const pattern = (canvas.clientWidth * Math.min(devicePixelRatio, 1.6) > 640 ? scene.dataset.d : scene.dataset.m)!;
+      // Coarse first (every 8th frame, then every 4th), so scrolling works before everything has arrived.
+      const order = [...new Set([8, 4, 1].flatMap((n) => Array.from({ length: total }, (_, i) => i).filter((i) => i % n === 0)))];
+      const worker = async () => {
+        for (let i = order.shift(); i !== undefined; i = order.shift()) {
+          try {
+            const res = await fetch(pattern.replace('00.avif', `${String(i + 1).padStart(2, '0')}.avif`));
+            if (res.ok) {
+              files[i] = await res.blob();
+              if (closer(i)) ask();
+            }
+          } catch {
+            // Offline or blocked: the frames that did arrive are enough.
+          }
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+    };
+
+    new ResizeObserver(measure).observe(canvas);
+    new IntersectionObserver(([entry]) => {
+      removeEventListener('scroll', ask);
+      if (entry!.isIntersecting) addEventListener('scroll', ask, { passive: true });
+      ask();
+    }).observe(scene);
+    load();
+  };
+
+  // Nothing here runs before the page has loaded and gone quiet: the still picture holds the place until then.
+  const begin = () => {
+    if ('requestIdleCallback' in window) requestIdleCallback(() => play(scene!), { timeout: 1200 });
+    else setTimeout(() => play(scene!), 200);
+  };
+  if (still) scene?.classList.add('is-still');
+  else if (scene && document.readyState === 'complete') begin();
+  else if (scene) addEventListener('load', begin, { once: true });
+</script>

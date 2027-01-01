@@ -247,18 +247,6 @@
   }
 }
 
-/* Hero code block syntax colors */
-.code-block {
-  background: var(--code-bg);
-  color: var(--code-text);
-}
-.code-block .k { color: #7fd6ff; }
-.code-block .v { color: #f0f4f2; }
-.code-block .p { color: #7fe0e6; }
-.code-block .s { color: #e8c766; }
-.code-block .s { color: #f5c98a; }
-.code-block .c { color: #8a9b94; }
-
 /* Soft turquoise and gold glow behind the hero. */
 .hero-glow {
   background:
@@ -340,10 +328,6 @@ html[dir='ltr'] .name-underline {
   }
 }
 
-/* Gentle float for the hero code card. */
-.float-soft {
-  animation: float-soft 7s ease-in-out infinite;
-}
 @keyframes float-soft {
   50% {
     transform: translateY(-8px);
@@ -404,8 +388,7 @@ html[dir='ltr'] .name-underline {
 
 @media (prefers-reduced-motion: reduce) {
   .photo-ring::before,
-  .brand-mark::before,
-  .float-soft {
+  .brand-mark::before {
     animation: none !important;
   }
   .name-underline {
@@ -521,21 +504,6 @@ html[dir='ltr'] .scroll-progress {
 }
 
 /* Blinking caret at the end of the hero code. */
-.caret {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.1em;
-  margin-inline-start: 0.2em;
-  vertical-align: text-bottom;
-  background: var(--gold);
-  animation: caret-blink 1.1s steps(1) infinite;
-}
-@keyframes caret-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
 /* Endless tech-stack strip; pauses on hover. */
 .marquee {
   /* Anchor the track to the left edge: in an RTL page it would hang off the right and leave a gap as it moves. */
@@ -575,9 +543,6 @@ html[dir='ltr'] .scroll-progress {
   /* The owner wants the skills strip to keep moving: slower and calmer here instead of stopped. */
   .marquee-track {
     animation: marquee 90s linear infinite !important;
-  }
-  .caret {
-    animation: none !important;
   }
 }
 
@@ -1004,10 +969,8 @@ body {
     background-clip: text;
   }
 
-  /* Floating glass facts around the hero code card. */
+  /* Glass facts under the hero buttons. */
   .hero-chip {
-    position: absolute;
-    z-index: 2;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -1036,21 +999,6 @@ body {
     font-size: 0.75rem;
     font-weight: 500;
     color: var(--muted);
-  }
-  .hero-chip-a {
-    top: -1.4rem;
-    inset-inline-start: -1rem;
-    animation: chip-bob 5s ease-in-out infinite;
-  }
-  .hero-chip-b {
-    bottom: -2.6rem;
-    inset-inline-end: -0.75rem;
-    animation: chip-bob 5s ease-in-out -2.5s infinite;
-  }
-  .hero-code-glow > :first-child {
-    box-shadow:
-      0 30px 60px -30px color-mix(in srgb, var(--accent) 70%, transparent),
-      0 0 0 1px color-mix(in srgb, var(--gold) 25%, transparent);
   }
 }
 
@@ -1896,7 +1844,7 @@ body {
   }
 }
 
-/* ───── Request entry visible at every width; hero chips at medium widths ───── */
+/* ───── Request entry visible at every width ───── */
 @layer components {
   .request-fab {
     position: fixed;
@@ -1935,22 +1883,6 @@ body {
   .cta-btn-ghost:hover {
     background: rgb(255 255 255 / 0.18);
     transform: translateY(-2px);
-  }
-  /* Below the two-column hero the fact chips stop overlapping the code card and sit in a row under it. */
-  @media (max-width: 79.99rem) {
-    .hero-side {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-    .hero-side > .hero-code-glow {
-      flex: 0 0 100%;
-      min-width: 0;
-    }
-    .hero-side .hero-chip {
-      position: static;
-      animation: none;
-    }
   }
 }
 /* Glow only (.request-fab::after): the button itself stays still so it is easy to tap. */
@@ -1995,7 +1927,7 @@ body {
     padding: 0.35rem;
     border-radius: 999px;
     border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
-    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
@@ -2679,4 +2611,56 @@ div.req-addon { cursor: default; }
   .world-title { font-size: 2.1rem; }
   .world-price { font-size: 1.7rem; }
   .world-tabs { flex-wrap: wrap; }
+}
+
+/* ===== Hero scroll story: papers become a dashboard (HeroScene.astro) ===== */
+.scene-stage { position: relative; width: 100%; max-width: 30rem; margin-inline: auto; aspect-ratio: 1; }
+.scene-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+html:not(.js) .scene-still,
+.scene.is-live .scene-still { visibility: hidden; }
+.scene-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.25rem; font-weight: 700; text-align: center; color: var(--text); }
+@media (min-width: 80rem) {
+  .scene-stage { max-width: min(36rem, 100svh - 12rem); }
+}
+/* With motion on, the scene is pinned while the page scrolls through the story, one line at a time.
+   Decided here and not by the script, so the page does not change height after it loads. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .scene:not(.is-still)::after { content: ''; display: block; height: 75svh; }
+  html.js .scene:not(.is-still) .scene-pin { position: sticky; top: max(4rem, calc((100svh - 29rem) / 2)); }
+  html.js .scene:not(.is-still) .scene-steps { display: grid; }
+  html.js .scene:not(.is-still) li { grid-area: 1 / 1; font-size: 1.15rem; opacity: 0; transform: translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; }
+  html.js .scene:not(.is-still) li.is-on { opacity: 1; transform: none; }
+  @media (min-width: 80rem) {
+    html.js .scene:not(.is-still)::after { height: 80svh; }
+    html.js .scene:not(.is-still) .scene-pin { top: 6rem; }
+    html.js .scene:not(.is-still) li { font-size: 1.35rem; }
+    .hero-text { align-self: start; position: sticky; top: 7rem; }
+  }
+}
+
+/* Phones: a shorter first screen, so the name, the offer and the buttons show before any scrolling. */
+@media (max-width: 47.99rem) {
+  .site-header { top: -4.1rem; }
+}
+@media (max-width: 39.99rem) {
+  .hero-id { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.6rem 0.9rem; }
+  .hero-id h1 { grid-area: 1 / 2; }
+  html[lang='en'] .hero-id h1 { font-size: 1.75rem; }
+  .hero-tags { grid-column: 1 / -1; }
+  .hero-tags :is(.chip-eyebrow, .available-pill) { padding-inline: 0.65rem; font-size: 0.78rem; }
+  .launch-bar { flex-wrap: nowrap; gap: 0.5rem; }
+  .launch-text { flex: 1 1 0; font-size: 0.88rem; line-height: 1.4; }
+  .launch-cta { padding: 0.45rem; font-size: 0; }
+  .launch-domain { display: none; }
+}
+
+/* Phones: a package card shows its name, price and order button; opening it shows everything else. */
+.pkg-price { margin-top: 1rem; }
+@media (max-width: 47.99rem) {
+  .pkg-art { display: none; }
+  .pkg-body { padding: 1.1rem; }
+  .pkg-price { margin-top: 0.5rem; font-size: 1.5rem; line-height: 1.5; }
+  .pkg-body:not(:has(.pkg-addons[open])) .pkg-more { display: none; }
+  .pkg-addons { margin-top: 0.6rem; padding-top: 0.25rem; }
+  .pkg-body .btn { margin-top: 0.5rem; }
 }

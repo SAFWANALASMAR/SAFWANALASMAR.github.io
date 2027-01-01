@@ -39,6 +39,7 @@ nav:
   about: من أنا
   contact: تواصل
   request: اطلب مشروعك
+  requestShort: اطلب
   switchLang: English
   switchLangLabel: Switch to English
   themeToggle: تبديل الوضع الداكن
@@ -53,7 +54,9 @@ hero:
   support: خريج علوم حاسب · أنظمة ويب وبوابات خدمات · أتمتة · مستندات عربية احترافية
   ctaPrimary: الباقات والأسعار
   ctaSecondary: شاهد المشاريع
-  codeLabel: مقتطف كود زخرفي يلخّص الدور والتقنيات
+  scene:
+    label: أوراق متفرقة تترتب وتصير لوحة نظام واحدة
+    steps: [ملفات وأوراق متفرقة, تترتب في مكان واحد, وتصير نظاماً تتابعه بنظرة]
   rotatingLead: "أبني:"
   rotating: [أنظمة ويب مخصصة, بوابات خدمات آمنة, أتمتة التقارير والمستندات, تحولاً رقمياً للجمعيات]
   chips:
@@ -184,6 +187,7 @@ packages:
   pay: ادفع الآن
   addons:
     card: إضافات اختيارية
+    cardPhone: التفاصيل والإضافات
     title: خصّص باقتك
     hint: أضف ما تحتاجه فقط، والإجمالي يتغيّر أمامك.
     line: الإضافات

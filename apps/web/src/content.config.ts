@@ -149,6 +149,7 @@ const site = defineCollection({
       about: z.string(),
       contact: z.string(),
       request: z.string(),
+      requestShort: z.string(),
       switchLang: z.string(),
       switchLangLabel: z.string(),
       themeToggle: z.string(),
@@ -163,7 +164,7 @@ const site = defineCollection({
       support: z.string(),
       ctaPrimary: z.string(),
       ctaSecondary: z.string(),
-      codeLabel: z.string(),
+      scene: z.object({ label: z.string(), steps: z.array(z.string()).length(3) }),
       rotatingLead: z.string(),
       rotating: z.array(z.string()),
       chips: z
@@ -235,7 +236,7 @@ const site = defineCollection({
       stepLabel: z.string(),
       world: z.object({ label: z.string(), hint: z.string(), details: z.string(), pause: z.string(), play: z.string() }),
       pay: z.string(),
-      addons: z.object({ card: z.string(), title: z.string(), hint: z.string(), line: z.string(), total: z.string(), more: z.string(), less: z.string() }),
+      addons: z.object({ card: z.string(), cardPhone: z.string(), title: z.string(), hint: z.string(), line: z.string(), total: z.string(), more: z.string(), less: z.string() }),
     }),
     projects: z.object({
       title: z.string(),

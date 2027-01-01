@@ -59,14 +59,14 @@ const jsonLd = {
                 <div class="pkg-art" aria-hidden="true">
                   <img src={url(`images/packages/${lang === 'en' ? 'en/' : ''}${p.id}.webp`)} alt="" width="1000" height="800" loading="lazy" decoding="async" />
                 </div>
-                <div class="flex flex-1 flex-col p-6">
+                <div class="pkg-body flex flex-1 flex-col p-6">
                   <h3 class="text-xl leading-snug font-bold text-text">{d.title}</h3>
                   <p class="mt-1.5 text-muted">{d.summary}</p>
-                  <p class="mt-4 text-3xl font-bold text-accent">
+                  <p class="pkg-price text-3xl font-bold text-accent">
                     {priceLabel(p.data.price, lang)}
                     {p.data.monthly && <span class="ms-1.5 text-base font-medium text-muted">{k.monthly}</span>}
                   </p>
-                  <ul class="mt-4 space-y-2">
+                  <ul class="pkg-more mt-4 space-y-2">
                     {d.includes.map((item) => (
                       <li class="flex gap-2.5 text-text">
                         <Icon name="check" size={18} class="mt-1 shrink-0 text-accent" />
@@ -74,12 +74,13 @@ const jsonLd = {
                       </li>
                     ))}
                   </ul>
-                  <p class="mt-4 text-sm text-muted">
+                  <p class="pkg-more mt-4 text-sm text-muted">
                     <strong class="text-text">{k.excludesLabel}:</strong> {d.excludes}.
                   </p>
                   <details class="pkg-addons mt-4">
                     <summary>
-                      <span>{k.addons.card}</span>
+                      <span class="md:hidden">{k.addons.cardPhone}</span>
+                      <span class="max-md:hidden">{k.addons.card}</span>
                       <Icon name="plus" size={18} class="faq-icon ico-still" />
                     </summary>
                     <ul>
@@ -91,7 +92,7 @@ const jsonLd = {
                       ))}
                     </ul>
                   </details>
-                  <p class="mt-auto flex items-center gap-2 pt-5 text-sm font-medium text-text">
+                  <p class="pkg-more mt-auto flex items-center gap-2 pt-5 text-sm font-medium text-text">
                     <Icon name="clock" size={16} class="shrink-0 text-accent" />
                     {d.delivery}
                   </p>

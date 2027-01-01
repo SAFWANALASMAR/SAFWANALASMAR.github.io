@@ -3,7 +3,7 @@ import Tag from '../components/Tag.astro';
 import type { CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { getSite, localePath, publicFileExists, toList, url, type Lang } from '../lib/i18n';
+import { getSite, isPlaceholder, localePath, publicFileExists, toList, url, type Lang } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
@@ -16,7 +16,7 @@ const p = project.data;
 const text = p[lang];
 const L = t.projects.labels;
 
-// Case-study sections in template order; empty ones are skipped.
+// Case-study sections in template order; empty ones and unfilled 【】 fields are skipped.
 const sections = [
   { label: L.challenge, items: toList(text.challenge) },
   { label: L.solution, items: toList(text.solution) },
@@ -24,7 +24,9 @@ const sections = [
   { label: L.tools, items: toList(text.tools), asTags: true },
   { label: L.result, items: toList(text.result) },
   { label: L.availability, items: toList(text.availability) },
-].filter((s) => s.items.length > 0);
+]
+  .map((s) => ({ ...s, items: s.items.filter((item) => !isPlaceholder(item)) }))
+  .filter((s) => s.items.length > 0);
 
 const image = p.image && publicFileExists(p.image) ? p.image : undefined;
 const imageSmall = image?.replace(/\.webp$/, '-778.webp');

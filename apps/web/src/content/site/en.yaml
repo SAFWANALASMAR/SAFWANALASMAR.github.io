@@ -39,6 +39,7 @@ nav:
   about: About
   contact: Contact
   request: Request a project
+  requestShort: Request
   switchLang: العربية
   switchLangLabel: التبديل إلى العربية
   themeToggle: Toggle dark mode
@@ -53,7 +54,9 @@ hero:
   support: Computer Science graduate · Web systems · Automation · Professional Arabic documents
   ctaPrimary: Packages & prices
   ctaSecondary: See the projects
-  codeLabel: Decorative code snippet summarizing role and stack
+  scene:
+    label: Scattered papers gather and become one dashboard
+    steps: [Scattered files and paper, Gathered in one place, One system you can read at a glance]
   rotatingLead: "I build:"
   rotating: [custom web systems, secure service portals, report and document automation, digital transformation for non-profits]
   chips:
@@ -184,6 +187,7 @@ packages:
   pay: Pay now
   addons:
     card: Optional extras
+    cardPhone: Details and extras
     title: Customize your package
     hint: Add only what you need; the total updates as you choose.
     line: Extras

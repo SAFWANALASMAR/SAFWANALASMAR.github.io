@@ -25,15 +25,15 @@ const on = Boolean(g.ga4 || g.ads);
       hidden
       role="dialog"
       aria-label={t.consent.title}
-      class="card bg-surface! fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl p-4 shadow-lg sm:p-5"
+      class="card bg-surface! fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl p-3 shadow-lg sm:p-5"
     >
-      <p class="text-sm text-text">
+      <p class="text-[0.8rem] leading-relaxed text-text sm:text-sm">
         {t.consent.text}{' '}
         <a href={localePath(lang, '/privacy/')} class="font-semibold text-accent hover:underline">
           {t.consent.more}
         </a>
       </p>
-      <div class="mt-3 flex flex-wrap justify-end gap-2">
+      <div class="mt-2 flex flex-wrap justify-end gap-2 max-sm:[&_.btn]:min-h-11 max-sm:[&_.btn]:py-1.5 sm:mt-3">
         <button type="button" class="btn btn-ghost" data-consent-choice="denied">
           {t.consent.decline}
         </button>
